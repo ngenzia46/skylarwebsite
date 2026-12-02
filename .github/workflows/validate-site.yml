@@ -1,0 +1,32 @@
+name: Validate site
+
+# The public pages are hand-written HTML with a canonical URL, Open Graph
+# tags and a sitemap entry each. scripts/validate_site.py checks that set
+# stays consistent; it previously only ran on pull requests, so a bad
+# merge to main reached the live site before anyone noticed.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate the public pages
+        run: python scripts/validate_site.py
