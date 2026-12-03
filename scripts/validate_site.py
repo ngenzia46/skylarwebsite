@@ -139,12 +139,37 @@ def check_redirect_page() -> list[str]:
     return issues
 
 
+IMG = re.compile(r"<img\b[^>]*>")
+
+
+def check_images() -> list[str]:
+    """Every image must carry alt text and its intrinsic dimensions.
+
+    A missing width/height lets the browser reserve no space for the image,
+    so the page shifts when it loads (a Core Web Vitals problem) and the
+    Lighthouse performance budget moves for the wrong reason.
+    """
+    issues: list[str] = []
+    for page in sorted(ROOT.rglob("*.html")):
+        if page in HTML_EXCLUSIONS or "node_modules" in page.parts:
+            continue
+        text = read_text(page)
+        for tag in IMG.findall(text):
+            name = page.relative_to(ROOT)
+            if "alt=" not in tag:
+                issues.append(f"{name}: <img> without alt text")
+            if "width=" not in tag or "height=" not in tag:
+                issues.append(f"{name}: <img> without width/height: {tag[:80]}")
+    return issues
+
+
 def main() -> int:
     issues = []
     issues.extend(check_internal_links())
     issues.extend(check_public_pages())
     issues.extend(check_redirect_page())
     issues.extend(check_search_urls())
+    issues.extend(check_images())
 
     if issues:
         print("Site validation failed:\n")
