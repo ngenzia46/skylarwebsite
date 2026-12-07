@@ -142,6 +142,28 @@ def check_redirect_page() -> list[str]:
 IMG = re.compile(r"<img\b[^>]*>")
 
 
+def check_social_images() -> list[str]:
+    """Every public page must carry a Twitter/X preview image with alt text.
+
+    A link shared on X renders without any image when the page only declares
+    the Open Graph tag, because X reads the `twitter:*` names. The alt text
+    is what describes the preview to a screen reader and to a crawler.
+    """
+    issues: list[str] = []
+    for page in [*PUBLIC_PAGES, *ROOT.glob("blog-*.html")]:
+        text = read_text(page)
+        rel = page.relative_to(ROOT)
+        match = re.search(r'<meta name="twitter:image" content="([^"]*)">', text)
+        if not match or not match.group(1).strip():
+            issues.append(f"{rel} -> missing twitter:image")
+        alt = re.search(r'<meta name="twitter:image:alt" content="([^"]*)">', text)
+        if not alt:
+            issues.append(f"{rel} -> missing twitter:image:alt")
+        elif not alt.group(1).strip():
+            issues.append(f"{rel} -> empty twitter:image:alt")
+    return issues
+
+
 def check_images() -> list[str]:
     """Every image must carry alt text and its intrinsic dimensions.
 
@@ -169,6 +191,7 @@ def main() -> int:
     issues.extend(check_public_pages())
     issues.extend(check_redirect_page())
     issues.extend(check_search_urls())
+    issues.extend(check_social_images())
     issues.extend(check_images())
 
     if issues:
