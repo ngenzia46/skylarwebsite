@@ -15,13 +15,17 @@
     <meta property="og:title" content="Blog - Technology Insights | Skylar Solutions">
     <meta property="og:description" content="Stay updated with the latest insights in technology, digital transformation, and IT solutions from Skylar Solutions' expert team.">
     <meta property="og:image" content="https://www.skylar-solutions.com/images/hero-illustration.webp">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="800">
+    <meta property="og:image:alt" content="Skylar Solutions blog — practical IT and cybersecurity articles" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://www.skylar-solutions.com/blog.html">
-    <meta property="twitter:title" content="Blog - Technology Insights | Skylar Solutions">
-    <meta property="twitter:description" content="Stay updated with the latest insights in technology, digital transformation, and IT solutions from Skylar Solutions' expert team.">
-    <meta property="twitter:image" content="https://www.skylar-solutions.com/images/hero-illustration.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://www.skylar-solutions.com/blog.html">
+    <meta name="twitter:title" content="Blog - Technology Insights | Skylar Solutions">
+    <meta name="twitter:description" content="Stay updated with the latest insights in technology, digital transformation, and IT solutions from Skylar Solutions' expert team.">
+    <meta name="twitter:image" content="https://www.skylar-solutions.com/images/hero-illustration.webp">
+    <meta name="twitter:image:alt" content="Skylar Solutions blog — practical IT and cybersecurity articles">
 
     <!-- Language Alternatives -->
     <link rel="alternate" hreflang="en" href="https://www.skylar-solutions.com/blog.html">
@@ -30,6 +34,23 @@
     
     <title>Blog - Technology Insights | Skylar Solutions</title>
     
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Skylar Solutions Blog",
+        "url": "https://www.skylar-solutions.com/blog.html",
+        "description": "Technology, digital transformation and IT insights from Skylar Solutions.",
+        "inLanguage": ["en", "fr"],
+        "publisher": {
+            "@type": "Organization",
+            "name": "Skylar Solutions",
+            "url": "https://www.skylar-solutions.com",
+            "logo": "https://www.skylar-solutions.com/logo.png"
+        }
+    }
+    </script>
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,7 +70,7 @@
     <header class="header">
         <div class="container">
             <a href="index.html" class="logo">
-                <img src="logo/logo_transparent.png" style="height: 150px; width: auto;" alt="Skylar Solutions Logo">
+                <img src="logo/logo_transparent.png" style="height: 150px; width: auto;" alt="Skylar Solutions Logo" width="1200" height="1200">
             </a>
             <div class="navbar-container">
                 <button type="button" class="navbar-toggle" aria-label="Menu" aria-expanded="false" aria-controls="primary-menu">☰</button>
@@ -122,6 +143,20 @@
                 <button type="button" id="archive-reset" hidden><span lang="en" data-lang-en>Clear search and filters</span><span lang="fr" data-lang-fr>Effacer la recherche et les filtres</span></button>
             </div>
             <div class="blog-grid" id="archive-results">
+                <article class="blog-card" data-category="security">
+                    <div class="blog-image-container">
+                        <img src="images/hero-illustration.webp" width="1200" height="800" loading="lazy" decoding="async" alt="" class="blog-image">
+                    </div>
+                    <div class="blog-content">
+                        <span class="blog-category"><span lang="en" data-lang-en>Security</span><span lang="fr" data-lang-fr>Cybersécurité</span></span>
+                        <h2 class="blog-title"><a href="blog-belgium-cyber-insurance-2026.html"><span lang="en" data-lang-en>Cyber insurance renews in January: which questions must you be able to answer?</span><span lang="fr" data-lang-fr>L’assurance cyber se renouvelle en janvier : quelles questions devez-vous pouvoir traiter ?</span></a></h2>
+                        <p class="blog-excerpt"><span lang="en" data-lang-en>The five questions Belgian insurers ask at renewal, and how to answer them with evidence instead of assertions.</span><span lang="fr" data-lang-fr>Les cinq questions posées par les assureurs belges au renouvellement, et comment y répondre avec des preuves plutôt que des affirmations.</span></p>
+                        <div class="blog-meta">
+                            <span class="blog-date"><i class="far fa-calendar"></i> <time datetime="2026-12"><span lang="en" data-lang-en>December 2026</span><span lang="fr" data-lang-fr>Décembre 2026</span></time></span>
+                        </div>
+                    </div>
+                </article>
+
                 <article class="blog-card edition-card" data-category="business">
                     <img class="edition-thumbnail" src="images/editions/drc-inspection-follow-up-480.webp" srcset="images/editions/drc-inspection-follow-up-480.webp 480w, images/editions/drc-inspection-follow-up.jpg 762w"
                          sizes="(max-width: 48rem) 90vw, (max-width: 62rem) 45vw, 25rem"
@@ -461,7 +496,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
-                    <img src="logo/logo_transparent.png" alt="Skylar Solutions Logo" class="footer-logo" style="height: 150px; width: auto;">
+                    <img src="logo/logo_transparent.png" alt="Skylar Solutions Logo" class="footer-logo" style="height: 150px; width: auto;" width="1200" height="1200">
                     <p data-lang-en>Your trusted partner for digital transformation and innovative technology solutions.</p>
                     <p data-lang-fr>Votre partenaire de confiance pour la transformation digitale et les solutions technologiques innovantes.</p>
                     <div class="social-links">
