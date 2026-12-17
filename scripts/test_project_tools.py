@@ -14,10 +14,9 @@ def exercise_project_tools(browser, origin):
     page.route("**/*", lambda route: route.continue_()
                if urlsplit(route.request.url).hostname == "127.0.0.1" else route.abort())
 
-    def money(amount):
-        return page.evaluate("""value => new Intl.NumberFormat(
-            document.documentElement.lang === 'fr' ? 'fr-BE' : 'en-BE',
-            {style: 'currency', currency: 'EUR'}).format(value)""", amount)
+    def money(amount, locale="en-BE"):
+        return page.evaluate("""([value, locale]) => new Intl.NumberFormat(
+            locale, {style: 'currency', currency: 'EUR'}).format(value)""", [amount, locale])
 
     def within_screen(selector):
         assert page.locator(selector).evaluate("""element => {
@@ -73,9 +72,10 @@ def exercise_project_tools(browser, origin):
 
         page.goto(origin + "/?lang=fr")
         page.locator('[data-guide="microsoft365"]').click()
-        expect(result.nth(2)).to_have_text(money(15800))
+        expect(page.locator("html")).to_have_attribute("lang", "fr")
+        expect(result.nth(2)).to_have_text(money(15800, "fr-BE"))
         page.locator('input[name="retired"]').fill("750")
-        expect(result.last).to_have_text(money(-2200))
+        expect(result.last).to_have_text(money(-2200, "fr-BE"))
         page.locator('button[data-lang="en"]').click()
         expect(result.last).to_have_text(money(-2200))
         page.locator('input[name="months"]').fill("0")

@@ -1,5 +1,5 @@
 // Both calculators run entirely on the page. Inputs never enter the contact form.
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const controls = document.getElementById('estimate-controls');
   const result = document.getElementById('estimate-result');
   const inputs = Array.from(controls.querySelectorAll('input'));
@@ -84,4 +84,4 @@
   new MutationObserver(render).observe(document.documentElement, {
     attributes: true, attributeFilter: ['lang'],
   });
-})();
+});
