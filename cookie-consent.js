@@ -41,10 +41,9 @@
     if (lang === 'fr') {
       return {
         message:
-          'Nous utilisons des cookies essentiels pour faire fonctionner le site et des cookies analytiques uniquement avec votre consentement.',
+          'Nous utilisons des cookies essentiels. Acceptez-vous aussi la mesure d’audience ?',
         learnMore: 'Politique de confidentialité',
         label: 'Choix des cookies',
-        settings: 'Voir la politique',
         decline: 'Refuser',
         accept: 'Accepter',
       };
@@ -52,10 +51,9 @@
 
     return {
       message:
-        'We use essential cookies to run the site and analytics cookies only when you explicitly consent.',
+        'We use essential cookies. May we also use analytics cookies?',
       learnMore: 'Privacy Policy',
       label: 'Cookie choices',
-      settings: 'View policy',
       decline: 'Decline',
       accept: 'Accept',
     };
@@ -80,7 +78,6 @@
           <p id="cookieConsentMessage"></p>
         </div>
         <div class="cookie-consent-buttons">
-          <button id="cookieSettings" class="cookie-consent-btn cookie-consent-decline" type="button"></button>
           <button id="cookieDecline" class="cookie-consent-btn cookie-consent-decline" type="button"></button>
           <button id="cookieAccept" class="cookie-consent-btn cookie-consent-accept" type="button"></button>
         </div>
@@ -96,16 +93,11 @@
     const copy = getBannerCopy(lang);
     document.getElementById('cookieConsent').setAttribute('aria-label', copy.label);
     const message = document.getElementById('cookieConsentMessage');
-    const settingsButton = document.getElementById('cookieSettings');
     const declineButton = document.getElementById('cookieDecline');
     const acceptButton = document.getElementById('cookieAccept');
 
     if (message) {
-      message.innerHTML = `${copy.message} <a href="${getPrivacyPageUrl()}#cookies">${copy.learnMore}</a>.`;
-    }
-
-    if (settingsButton) {
-      settingsButton.textContent = copy.settings;
+      message.innerHTML = `${copy.message} <a href="${getPrivacyPageUrl()}?lang=${lang}#cookies">${copy.learnMore}</a>.`;
     }
 
     if (declineButton) {
@@ -171,14 +163,9 @@
     if (gtmLoaded) window.location.reload();
   }
 
-  function openPolicy() {
-    window.location.href = `${getPrivacyPageUrl()}#cookies`;
-  }
-
   function bindEvents() {
     const acceptButton = document.getElementById('cookieAccept');
     const declineButton = document.getElementById('cookieDecline');
-    const settingsButton = document.getElementById('cookieSettings');
 
     if (acceptButton) {
       acceptButton.addEventListener('click', acceptCookies);
@@ -186,10 +173,6 @@
 
     if (declineButton) {
       declineButton.addEventListener('click', declineCookies);
-    }
-
-    if (settingsButton) {
-      settingsButton.addEventListener('click', openPolicy);
     }
   }
 
@@ -214,11 +197,17 @@
     const salesEmails = new Set([
       'admin@skylar-solutions.com', 'ngenzi@skylar-solutions.com', 'esele@skylar-solutions.com',
     ]);
+    const guides = new Set(['ai', 'microsoft365', 'cyber']);
     const salesPhones = new Set(['+3210250018', '+32474690382']);
     document.addEventListener('click', event => {
       if (getStoredConsent() !== 'accepted' || !gtmLoaded) return;
       const link = event.target.closest?.('a[href]');
       if (!link) return;
+      if (guides.has(link.dataset.guide)) {
+        window.dataLayer.push({
+          event: 'planning_guide_open', guide: link.dataset.guide, language: document.documentElement.lang,
+        });
+      }
       let channel;
       if (link.protocol === 'tel:' && salesPhones.has(link.pathname)) channel = 'phone';
       if (link.protocol === 'mailto:' && salesEmails.has(link.pathname.toLowerCase())) channel = 'email';
@@ -226,6 +215,14 @@
       if (channel) window.dataLayer.push({
         event: 'contact_channel_click', contact_channel: channel, language: document.documentElement.lang,
       });
+    });
+    const failures = new Set(['rejected', 'busy', 'unavailable', 'timeout', 'unconfirmed', 'network']);
+    document.addEventListener('enquiry-failed', event => {
+      if (getStoredConsent() === 'accepted' && gtmLoaded && failures.has(event.detail?.reason)) {
+        window.dataLayer.push({
+          event: 'enquiry_error', reason: event.detail.reason, language: event.detail.language,
+        });
+      }
     });
     document.addEventListener('enquiry-sent', event => {
       if (getStoredConsent() === 'accepted' && gtmLoaded) {
@@ -259,7 +256,9 @@
       return;
     }
 
-    window.setTimeout(showBanner, 300);
+    window.setTimeout(() => {
+      if (!getStoredConsent() && !openedFromSettings) showBanner();
+    }, 300);
   }
 
   if (document.readyState === 'loading') {

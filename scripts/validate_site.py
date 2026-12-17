@@ -7,6 +7,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PAGES = [
@@ -46,14 +47,21 @@ def check_internal_links() -> list[str]:
 
         for match in re.finditer(r"""(?:href|src)=['"]([^'"]+)['"]""", text):
             target = match.group(1)
-            if target.startswith(("http://", "https://", "mailto:", "tel:", "javascript:", "#", "data:")):
+            if target.startswith(("http://", "https://", "mailto:", "tel:", "javascript:", "data:")):
                 continue
 
-            asset = target.split("#", 1)[0].split("?", 1)[0]
+            url = urlsplit(target)
+            asset = unquote(url.path)
             base = ROOT if asset.startswith("/") else path.parent
-            resolved = (base / asset.lstrip("/")).resolve()
+            resolved = (base / asset.lstrip("/")).resolve() if asset else path
+            if resolved.is_dir():
+                resolved = resolved / "index.html"
             if not resolved.exists():
                 issues.append(f"{path.relative_to(ROOT)} -> missing asset/link target: {target}")
+            elif url.fragment and resolved.suffix == ".html":
+                identifiers = re.findall(r"""\sid=["']([^"']+)["']""", read_text(resolved))
+                if unquote(url.fragment) not in identifiers:
+                    issues.append(f"{path.relative_to(ROOT)} -> missing anchor: {target}")
 
     return issues
 

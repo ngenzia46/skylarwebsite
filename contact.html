@@ -111,8 +111,8 @@
                 <div class="contact-info-card">
                     <h2 data-lang-en>Get in Touch</h2>
                     <h2 data-lang-fr>Entrez en Contact</h2>
-                    <p class="lead-text" data-lang-en>Reach out to discuss how we can help with your digital transformation journey. Our team is ready to assist you with any questions or inquiries.</p>
-                    <p class="lead-text" data-lang-fr>Contactez-nous pour discuter de la façon dont nous pouvons vous aider dans votre parcours de transformation numérique. Notre équipe est prête à vous aider pour toute question ou demande.</p>
+                    <p class="lead-text" data-lang-en>We usually reply within 24 business hours. For urgent requests, call our office.</p>
+                    <p class="lead-text" data-lang-fr>Nous répondons généralement dans les 24 heures ouvrables. Pour une demande urgente, appelez-nous.</p>
                     
                     <div class="contact-details">
                         <div class="contact-method">
@@ -214,7 +214,11 @@
                         </div>
                         
                         <details class="optional-details">
-                            <summary><span data-lang-en>Add a phone number or company (optional)</span><span data-lang-fr>Ajouter un téléphone ou une entreprise (facultatif)</span></summary>
+                            <summary><span data-lang-en>Add timing, phone or company (optional)</span><span data-lang-fr>Préciser le délai, le téléphone ou l’entreprise (facultatif)</span></summary>
+                            <div class="form-group" hidden>
+                                <label for="timeline" class="form-label"><span data-lang-en>When would you like to start?</span><span data-lang-fr>Quand souhaitez-vous démarrer ?</span></label>
+                                <select id="timeline" name="timeline" class="form-control"></select>
+                            </div>
                             <div class="form-group">
                                 <label for="phone" class="form-label" data-lang-en>Phone</label>
                                 <label for="phone" class="form-label" data-lang-fr>Téléphone</label>
@@ -230,8 +234,8 @@
 
                         <div class="form-check">
                             <input type="checkbox" id="privacy" name="privacy" class="form-check-input" required>
-                            <label for="privacy" class="form-check-label" data-lang-en>I have read and agree to the <a href="privacy-policy.html" target="_blank">Privacy Policy</a> <span class="required-field">*</span></label>
-                            <label for="privacy" class="form-check-label" data-lang-fr>J'ai lu et j'accepte la <a href="privacy-policy.html" target="_blank">Politique de Confidentialité</a> <span class="required-field">*</span></label>
+                            <label for="privacy" class="form-check-label" data-lang-en>I have read and agree to the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> <span class="required-field">*</span></label>
+                            <label for="privacy" class="form-check-label" data-lang-fr>J'ai lu et j'accepte la <a href="privacy-policy.html" target="_blank" rel="noopener">Politique de Confidentialité</a> <span class="required-field">*</span></label>
                         </div>
                         
                         <div data-lang-en>
@@ -243,7 +247,7 @@
                         
                         <p data-lang-en>Prefer email? Write to <a href="mailto:admin@skylar-solutions.com">admin@skylar-solutions.com</a>.</p>
                         <p data-lang-fr>Vous préférez le courriel ? Écrivez à <a href="mailto:admin@skylar-solutions.com">admin@skylar-solutions.com</a>.</p>
-                        <div role="status" aria-live="polite" id="formMessage" class="form-message"></div>
+                        <div role="status" aria-live="polite" id="formMessage" class="form-message" tabindex="-1"></div>
                         <div id="delivery-recovery" hidden>
                             <button class="copy-enquiry" type="button"><span data-lang-en>Copy enquiry for email</span><span data-lang-fr>Copier la demande pour l’envoyer par courriel</span></button>
                             <div class="manual-copy" hidden>

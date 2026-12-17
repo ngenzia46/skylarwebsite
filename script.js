@@ -120,7 +120,11 @@ function showFormMessage(form, message, type) {
   messageElement.style.display = 'block';
   messageElement.setAttribute('role', 'status');
   messageElement.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
-
+  if (type !== 'pending' && (document.activeElement === document.body ||
+      document.activeElement.matches('button[type="submit"]'))) {
+    messageElement.focus({ preventScroll: true });
+    messageElement.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function chooseLanguage(lang) {
@@ -170,15 +174,28 @@ function setupNavigation() {
   const servicesToggle = document.querySelector('.services-toggle');
   const dropdown = servicesToggle?.closest('.dropdown');
 
+  function setMenu(open) {
+    mobileNav.classList.toggle('active', open);
+    navbarToggle.classList.toggle('active', open);
+    navbarToggle.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      dropdown?.classList.remove('active');
+      servicesToggle?.setAttribute('aria-expanded', 'false');
+      mobileNav.scrollTop = 0;
+    }
+  }
+
   if (navbarToggle && mobileNav) {
-    navbarToggle.addEventListener('click', () => {
-      const open = mobileNav.classList.toggle('active');
-      navbarToggle.classList.toggle('active', open);
-      navbarToggle.setAttribute('aria-expanded', String(open));
-      if (!open) {
-        dropdown?.classList.remove('active');
-        servicesToggle?.setAttribute('aria-expanded', 'false');
-      }
+    navbarToggle.addEventListener('click', () => setMenu(!mobileNav.classList.contains('active')));
+    const closeOutside = event => {
+      if (mobileNav.classList.contains('active') && !mobileNav.contains(event.target)
+        && !navbarToggle.contains(event.target)) setMenu(false);
+    };
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('click', closeOutside);
+    window.matchMedia('(max-width: 1024px)').addEventListener('change', () => setMenu(false));
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) setMenu(false);
     });
   }
 
@@ -194,7 +211,7 @@ function setupNavigation() {
       servicesToggle.setAttribute('aria-expanded', 'false');
       servicesToggle.focus();
     } else {
-      navbarToggle.click();
+      setMenu(false);
       navbarToggle.focus();
     }
   });
@@ -218,6 +235,8 @@ function setupNavigation() {
     const isCurrent = linkPath === currentPath || isIndex;
 
     link.classList.toggle('active', isCurrent);
+    if (isCurrent) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
 }
 
@@ -277,6 +296,20 @@ const projectQuestions = new Map([
   ['support', ['Which applications need support and during which hours?', 'Quelles applications nécessitent une assistance et sur quelles plages horaires ?']],
 ]);
 
+const guideQuestions = new Map([
+  ['ai-consultation', ['What task are you testing and which pilot assumption would you like to check?', 'Quelle tâche testez-vous et quelle hypothèse du pilote souhaitez-vous vérifier ?']],
+  ['microsoft365-migration', ['How many people are moving and which tools are you replacing?', 'Combien de personnes sont concernées et quels outils souhaitez-vous remplacer ?']],
+  ['odoo-implementation', ['Which business process would you move to Odoo first?', 'Quel processus métier souhaitez-vous transférer en premier vers Odoo ?']],
+  ['insight-updates', ['Which topics or markets would you like to hear about?', 'Quels sujets ou marchés souhaitez-vous suivre ?']],
+]);
+
+const projectTiming = new Map([
+  ['', ['To be decided', 'À définir']],
+  ['within-1-month', ['Within a month', 'Dans le mois']],
+  ['1-3-months', ['In 1 to 3 months', 'Dans 1 à 3 mois']],
+  ['later', ['In more than 3 months', 'Dans plus de 3 mois']],
+]);
+
 function updateEnquiryFields(lang) {
   const form = document.getElementById('contactForm');
   if (!form) return;
@@ -297,6 +330,15 @@ function updateEnquiryFields(lang) {
     }
     select.closest('.form-group').hidden = !offerChoice;
   }
+  const timeline = form.querySelector('#timeline');
+  if (timeline) {
+    const current = timeline.value;
+    timeline.replaceChildren(...Array.from(projectTiming, ([value, names]) => new Option(names[index], value)));
+    timeline.value = current;
+    timeline.closest('.form-group').hidden = !projectQuestions.has(topic)
+      && !['general', 'consultation', 'ai-consultation', 'microsoft365-migration', 'odoo-implementation'].includes(topic);
+    timeline.disabled = timeline.closest('.form-group').hidden;
+  }
   const subject = form.elements.subject;
   const suggested = labels?.[index] || '';
   if (subject.value === subject.defaultValue) subject.value = suggested;
@@ -305,7 +347,8 @@ function updateEnquiryFields(lang) {
   const hint = document.getElementById('message-hint')?.querySelector(`[data-lang-${lang}]`);
   if (hint) {
     hint.dataset.original ??= hint.textContent;
-    hint.textContent = projectQuestions.get(topic)?.[index] || hint.dataset.original;
+    const questions = projectQuestions.get(topic) || guideQuestions.get(topic);
+    hint.textContent = questions?.[index] || hint.dataset.original;
   }
 }
 
@@ -316,8 +359,14 @@ function setupEnquiryRecovery(form) {
   const status = recovery.querySelector('.copy-status');
   const field = manual.querySelector('textarea');
   recovery.querySelector('button').addEventListener('click', async () => {
-    const content = ['subject', 'message', 'name', 'email', 'phone', 'company']
-      .map(name => form.elements.namedItem(name).value.trim()).filter(Boolean).join('\n\n');
+    const lines = ['subject', 'message', 'name', 'email', 'phone', 'company']
+      .map(name => form.elements.namedItem(name).value.trim()).filter(Boolean);
+    const timeline = form.elements.timeline;
+    if (timeline?.value && !timeline.disabled) {
+      const prefix = document.documentElement.lang === 'fr' ? 'Démarrage souhaité' : 'Preferred start';
+      lines.push(prefix + ' — ' + timeline.selectedOptions[0].text);
+    }
+    const content = lines.join('\n\n');
     try {
       await navigator.clipboard.writeText(content);
       status.textContent = document.documentElement.lang === 'fr' ? 'Demande copiée.' : 'Enquiry copied.';
@@ -365,6 +414,7 @@ function setupContactForm() {
     const formData = new FormData(contactForm);
     const { topic, edition } = getEnquiryContext();
     const language = document.documentElement.lang;
+    if (!formData.get('timeline')) formData.delete('timeline');
     formData.set('topic', topic);
     formData.set('reply_language', language);
     if (edition) formData.set('article', edition);
@@ -376,6 +426,26 @@ function setupContactForm() {
     contactForm.setAttribute('aria-busy', 'true');
     showFormMessage(contactForm, document.documentElement.lang === 'fr'
       ? 'Envoi en cours…' : 'Sending…', 'pending');
+
+    function fail(reason) {
+      const fr = document.documentElement.lang === 'fr';
+      const messages = {
+        rejected: fr
+          ? 'Envoi refusé. Vérifiez vos coordonnées ou envoyez votre demande par courriel.'
+          : 'Submission declined. Check your details or send your enquiry by email.',
+        busy: fr
+          ? 'Trop de tentatives. Veuillez réessayer plus tard ou nous écrire par courriel.'
+          : 'Too many attempts. Please try again later or send your enquiry by email.',
+      };
+      const fallback = fr
+        ? 'Envoi non confirmé. Votre texte est conservé. Vous pouvez réessayer ou nous écrire par courriel.'
+        : 'Delivery is unconfirmed. Your text is still here. You can retry or contact us by email.';
+      showFormMessage(contactForm, messages[reason] || fallback, 'error');
+      contactForm.dispatchEvent(new CustomEvent('enquiry-failed', {
+        bubbles: true,
+        detail: { reason, language },
+      }));
+    }
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
@@ -389,51 +459,40 @@ function setupContactForm() {
         },
       });
 
-      if (response.ok) {
-        showFormMessage(
-          contactForm,
-          editedDuringSend
-            ? (document.documentElement.lang === 'fr'
-              ? 'Message envoyé. Vos modifications ultérieures sont conservées ci-dessous et restent à envoyer.'
-              : 'Message sent. Your later edits are still in the form and have not been sent.')
-            : (document.documentElement.lang === 'fr'
-              ? 'Merci pour votre message. Nous reviendrons vers vous sous peu.'
-              : 'Thank you for your message. We will get back to you shortly.'),
-          'success'
-        );
-        if (!editedDuringSend) {
-          contactForm.reset();
-          updateEnquiryFields(document.documentElement.lang);
-        }
-        contactForm.dispatchEvent(new CustomEvent('enquiry-sent', {
-          bubbles: true,
-          detail: { topic, edition, language },
-        }));
-      } else {
-        let errorMessage =
-          document.documentElement.lang === 'fr'
-            ? 'Une erreur est survenue. Veuillez réessayer.'
-            : 'An error occurred. Please try again.';
-
-        try {
-          const data = await response.json();
-          if (Array.isArray(data.errors) && data.errors.length > 0) {
-            errorMessage = data.errors.map((error) => error.message).join(', ');
-          }
-        } catch (_error) {
-          // Ignore JSON parsing errors and use the generic message above.
-        }
-
-        showFormMessage(contactForm, errorMessage, 'error');
+      if (!response.ok) {
+        if (response.status === 429) fail('busy');
+        else fail(response.status >= 500 ? 'unavailable' : 'rejected');
+        return;
       }
-    } catch (_error) {
+      // A proxy or challenge can return HTML with a 200 status. Keep the
+      // enquiry until the submission endpoint confirms it in JSON.
+      const data = await response.json();
+      const confirmed = data?.ok === true || (typeof data?.next === 'string' && data.next.length > 0);
+      if (!confirmed || data.ok === false || data.error || data.errors?.length) {
+        fail('unconfirmed');
+        return;
+      }
       showFormMessage(
         contactForm,
-        document.documentElement.lang === 'fr'
-          ? 'Envoi non confirmé. Votre texte est conservé. Vous pouvez réessayer ou nous écrire par courriel.'
-          : 'Delivery is unconfirmed. Your text is still here. You can retry or contact us by email.',
-        'error'
+        editedDuringSend
+          ? (document.documentElement.lang === 'fr'
+            ? 'Message envoyé. Vos modifications ultérieures sont conservées ci-dessous et restent à envoyer.'
+            : 'Message sent. Your later edits are still in the form and have not been sent.')
+          : (document.documentElement.lang === 'fr'
+            ? 'Merci pour votre message. Nous reviendrons vers vous sous peu.'
+            : 'Thank you for your message. We will get back to you shortly.'),
+        'success'
       );
+      if (!editedDuringSend) {
+        contactForm.reset();
+        updateEnquiryFields(document.documentElement.lang);
+      }
+      contactForm.dispatchEvent(new CustomEvent('enquiry-sent', {
+        bubbles: true,
+        detail: { topic, edition, language },
+      }));
+    } catch (error) {
+      fail(error.name === 'AbortError' ? 'timeout' : error.name === 'SyntaxError' ? 'unconfirmed' : 'network');
     } finally {
       contactForm.removeEventListener('input', markEdited);
       window.clearTimeout(timeout);
@@ -477,12 +536,8 @@ function setupBackToTopButton() {
   return updateBackToTopButton;
 }
 
-function setupHeaderAndHeroEffects() {
+function setupReveal() {
   const animateElements = document.querySelectorAll('.animate');
-  const header = document.querySelector('.header');
-  const heroSection = document.querySelector('.home-hero');
-  const heroImage = document.querySelector('.hero-image img');
-
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if ('IntersectionObserver' in window && !motion.matches) {
     const observer = new IntersectionObserver(entries => {
@@ -498,53 +553,6 @@ function setupHeaderAndHeroEffects() {
       observer.observe(element);
     });
   }
-
-  const updateHeader = () => {
-    if (!header) {
-      return;
-    }
-
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
-    if (scrollTop > 50) {
-      header.classList.add('scrolled');
-      const blurAmount = Math.min(scrollTop / 200, 10);
-      const bgOpacity = Math.min(0.9, 0.7 + scrollTop / 1000);
-
-      header.style.backdropFilter = `blur(${blurAmount}px)`;
-      header.style.webkitBackdropFilter = `blur(${blurAmount}px)`;
-      header.style.backgroundColor = `rgba(255, 255, 255, ${bgOpacity})`;
-    } else {
-      header.classList.remove('scrolled');
-      header.style.backdropFilter = 'blur(0px)';
-      header.style.webkitBackdropFilter = 'blur(0px)';
-      header.style.backgroundColor = 'rgba(255, 255, 255, 1)';
-    }
-
-    const shadowOpacity = Math.min(0.15, scrollTop / 500);
-    header.style.boxShadow = `0 4px 20px rgba(0, 0, 0, ${shadowOpacity})`;
-  };
-
-  const updateHeroParallax = () => {
-    if (!heroSection || !heroImage || motion.matches) {
-      return;
-    }
-
-    const scrollPosition = window.pageYOffset;
-    if (scrollPosition >= heroSection.offsetHeight) {
-      return;
-    }
-
-    heroImage.style.transform = `translateY(${scrollPosition * 0.5}px)`;
-    heroImage.style.opacity = String(
-      Math.max(1 - (scrollPosition / heroSection.offsetHeight) * 0.5, 0.5)
-    );
-  };
-
-  return () => {
-    updateHeader();
-    updateHeroParallax();
-  };
 }
 
 function setupTestimonials() {
@@ -710,10 +718,9 @@ document.addEventListener('DOMContentLoaded', () => {
     printGuide.addEventListener('click', () => window.print());
   }
 
-  const runScrollEffects = setupHeaderAndHeroEffects();
+  setupReveal();
   const updateBackToTopButton = setupBackToTopButton();
 
-  runScrollEffects();
   updateBackToTopButton();
 
   let ticking = false;
@@ -724,7 +731,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ticking = true;
     window.requestAnimationFrame(() => {
-      runScrollEffects();
       updateBackToTopButton();
       ticking = false;
     });
