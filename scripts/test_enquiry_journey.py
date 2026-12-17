@@ -12,6 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_buyer_journey import exercise_buyers
 from test_buying_guides import exercise_buying_guides
 from test_consultation import exercise_consultation
+from test_project_tools import exercise_project_tools
 
 
 def exercise(browser, origin):
@@ -96,7 +97,8 @@ if __name__ == "__main__":
             exercise_consultation(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_buyers(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_buying_guides(browser, f"http://127.0.0.1:{server.server_port}")
-            print("Enquiry, mobile consultation, buyer journey and buying guide checks passed")
+            exercise_project_tools(browser, f"http://127.0.0.1:{server.server_port}")
+            print("Enquiry, consultation, buyer journey, guide and project tool checks passed")
         finally:
             browser.close()
             server.shutdown()

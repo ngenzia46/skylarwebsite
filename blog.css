@@ -441,3 +441,42 @@ section.blog-content {
 .blog-card[hidden] {
     display: none;
 }
+
+/* The Belgian checklist is readable on paper as well as on screen. */
+#review { max-width: 48rem; margin-inline: auto; scroll-margin-top: 6rem; overflow-wrap: anywhere; }
+#review h2 { margin-top: 2rem; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.review-tools { background: #edf4ff; border-radius: .75rem; padding: 1.25rem; color: #172f60; }
+.review-tools progress { display: block; width: 100%; margin: .4rem 0 1rem; accent-color: #24498e; }
+.review-tools button {
+    background: white;
+    padding: .65rem 1rem;
+    margin: .2rem .25rem .2rem 0;
+    border-radius: .4rem;
+    color: #203a72;
+    font: inherit;
+    border: 1px solid currentColor;
+    cursor: pointer;
+}
+.review-tools [aria-pressed="true"] { color: white; background: #203a72; }
+.review-group :is(ul, ol) { padding: 0; list-style: none; }
+.review-group label {
+    display: flex;
+    gap: .85rem;
+    padding: .9rem .25rem;
+    border-bottom: 1px solid #d5deeb;
+    cursor: pointer;
+}
+.review-group label:focus-within { outline: 2px solid #24498e; }
+.review-group input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .15rem; accent-color: #24498e; }
+#review > ul a { color: #22458c; text-decoration: underline; }
+#review .cta-section { margin: 2rem 0 0; padding: 1.5rem; border-radius: .75rem; background: #f1f5f9; }
+#review .cta-section h3 { font-size: 1.4rem; }
+#review .cta-section a { padding-block: .8rem; background: #233f7a; color: white; }
+@media print {
+    .review-page :is(.header, footer, .breadcrumbs, .review-tools button, .cta-section) { display: none; }
+    .review-page .page-hero, .review-page .blog-content, .review-tools { padding: 0; background: white; color: black; }
+    .review-page .page-hero h1 { font-size: 18pt; }
+    #review h2 { break-after: avoid; margin: 1rem 0 .4rem; font-size: 14pt; }
+    #review li { break-inside: avoid; }
+    #review label { padding: .35rem; font-size: 10pt; }
+}

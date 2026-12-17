@@ -21,7 +21,7 @@
     <meta property="twitter:description" content="Essential cybersecurity checklist for Belgian companies in 2026: GDPR, NIS2 and practical hardening steps.">
     <meta property="twitter:image" content="https://www.skylar-solutions.com/images/hero-illustration.webp">
 </head>
-<body>
+<body class="review-page">
     <header class="header">
         <div class="container">
             <a href="index.html" class="logo">
@@ -69,84 +69,83 @@
 
     <section class="blog-content">
         <div class="container">
-            <article>
+            <article id="review">
                 <p class="intro" data-lang-en>Use this checklist to assign owners to security controls and identify which reporting rules apply to your organisation.</p>
                 <p class="intro" data-lang-fr>Cette liste vous aide à désigner un responsable pour chaque contrôle et à identifier les obligations de notification qui concernent votre organisation.</p>
 
-                <h2 data-lang-en>GDPR Compliance Essentials</h2>
-                <h2 data-lang-fr>Protection des données personnelles</h2>
+                <div class="review-tools" hidden>
+                    <p><span data-lang-en>Tick each item you have reviewed. The count tracks your review only and does not certify compliance. Your selections stay on this page.</span><span data-lang-fr>Cochez chaque point examiné. Le compteur indique votre progression et ne certifie pas la conformité. Vos choix restent sur cette page.</span></p>
+                    <strong id="review-count" role="status"></strong>
+                    <progress max="19" value="0" aria-labelledby="review-count"></progress>
+                    <button class="remaining-only" type="button" aria-pressed="false"><span data-lang-en>Show remaining items only</span><span data-lang-fr>Afficher uniquement les points à revoir</span></button>
+                    <button class="guide-print" type="button" hidden><span data-lang-en>Print this view or save as PDF</span><span data-lang-fr>Imprimer cette vue ou enregistrer en PDF</span></button>
+                </div>
 
-                <ul>
-                    <li data-lang-en>✅ <strong>Data Mapping:</strong> Document all personal data processing activities</li>
-                    <li data-lang-fr>✅ <strong>Cartographie des données :</strong> Documenter toutes les activités de traitement des données personnelles</li>
-                    <li data-lang-en>✅ <strong>Legal Basis:</strong> Ensure you have valid legal basis for each processing activity</li>
-                    <li data-lang-fr>✅ <strong>Base légale :</strong> S'assurer d'une base légale valide pour chaque activité de traitement</li>
-                    <li data-lang-en>✅ <strong>Data Subject Rights:</strong> Respond without undue delay and within one month of receiving a request. If its complexity or the number of requests justifies an extension of up to two further months, explain the delay within the first month.</li>
-                    <li data-lang-fr>✅ <strong>Droits des personnes :</strong> Répondez sans tarder, dans le mois suivant la réception. Si la complexité ou le nombre de demandes justifie une prolongation de deux mois au maximum, indiquez-en le motif dans le premier mois.</li>
-                    <li data-lang-en>✅ <strong>Data protection officer.</strong> Assess whether you need to appoint a DPO. If one is appointed, publish their contact details and communicate them to the competent supervisory authority.</li>
-                    <li data-lang-fr>✅ <strong>Délégué à la protection des données.</strong> Vérifiez si une désignation est obligatoire. Lorsqu’un délégué est désigné, publiez ses coordonnées et transmettez-les à l’autorité de contrôle compétente.</li>
-                </ul>
+                <section class="review-group">
+                    <h2 data-lang-en>GDPR Compliance Essentials</h2>
+                    <h2 data-lang-fr>Protection des données personnelles</h2>
 
-                <h2 data-lang-en>Technical Security Measures</h2>
-                <h2 data-lang-fr>Mesures de Sécurité Techniques</h2>
+                    <ul>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Data Mapping:</strong> Document all personal data processing activities</span><span data-lang-fr><strong>Cartographie des données :</strong> Documenter toutes les activités de traitement des données personnelles</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Legal Basis:</strong> Ensure you have valid legal basis for each processing activity</span><span data-lang-fr><strong>Base légale :</strong> S'assurer d'une base légale valide pour chaque activité de traitement</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Data Subject Rights:</strong> Respond without undue delay and within one month of receiving a request. If its complexity or the number of requests justifies an extension of up to two further months, explain the delay within the first month.</span><span data-lang-fr><strong>Droits des personnes :</strong> Répondez sans tarder, dans le mois suivant la réception. Si la complexité ou le nombre de demandes justifie une prolongation de deux mois au maximum, indiquez-en le motif dans le premier mois.</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Data protection officer.</strong> Assess whether you need to appoint a DPO. If one is appointed, publish their contact details and communicate them to the competent supervisory authority.</span><span data-lang-fr><strong>Délégué à la protection des données.</strong> Vérifiez si une désignation est obligatoire. Lorsqu’un délégué est désigné, publiez ses coordonnées et transmettez-les à l’autorité de contrôle compétente.</span></span></label></li>
+                    </ul>
+                </section>
 
-                <ul>
-                    <li data-lang-en>✅ <strong>Multi-Factor Authentication:</strong> Implement MFA for all user accounts</li>
-                    <li data-lang-fr>✅ <strong>Authentification Multi-Facteurs :</strong> Implémenter MFA pour tous les comptes utilisateurs</li>
-                    <li data-lang-en>✅ <strong>Endpoint Protection:</strong> Deploy antivirus and EDR on all devices</li>
-                    <li data-lang-fr>✅ <strong>Protection des Terminaux :</strong> Déployer antivirus et EDR sur tous les appareils</li>
-                    <li data-lang-en>✅ <strong>Network Segmentation:</strong> Separate critical systems from general network</li>
-                    <li data-lang-fr>✅ <strong>Segmentation Réseau :</strong> Séparer les systèmes critiques du réseau général</li>
-                    <li data-lang-en>✅ <strong>Backup Strategy:</strong> 3-2-1 rule: 3 copies, 2 media types, 1 offsite</li>
-                    <li data-lang-fr>✅ <strong>Stratégie de Sauvegarde :</strong> Règle 3-2-1 : 3 copies, 2 types de supports, 1 hors site</li>
-                    <li data-lang-en>✅ <strong>Encryption:</strong> Encrypt sensitive data at rest and in transit</li>
-                    <li data-lang-fr>✅ <strong>Chiffrement :</strong> Chiffrer les données sensibles au repos et en transit</li>
-                </ul>
+                <section class="review-group">
+                    <h2 data-lang-en>Technical Security Measures</h2>
+                    <h2 data-lang-fr>Mesures de Sécurité Techniques</h2>
 
-                <h2 data-lang-en>NIS2 Requirements</h2>
-                <h2 data-lang-fr>Exigences NIS2</h2>
+                    <ul>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Multi-Factor Authentication:</strong> Implement MFA for all user accounts</span><span data-lang-fr><strong>Authentification Multi-Facteurs :</strong> Implémenter MFA pour tous les comptes utilisateurs</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Endpoint Protection:</strong> Deploy antivirus and EDR on all devices</span><span data-lang-fr><strong>Protection des Terminaux :</strong> Déployer antivirus et EDR sur tous les appareils</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Network Segmentation:</strong> Separate critical systems from general network</span><span data-lang-fr><strong>Segmentation Réseau :</strong> Séparer les systèmes critiques du réseau général</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Backup Strategy:</strong> 3-2-1 rule: 3 copies, 2 media types, 1 offsite</span><span data-lang-fr><strong>Stratégie de Sauvegarde :</strong> Règle 3-2-1 : 3 copies, 2 types de supports, 1 hors site</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Encryption:</strong> Encrypt sensitive data at rest and in transit</span><span data-lang-fr><strong>Chiffrement :</strong> Chiffrer les données sensibles au repos et en transit</span></span></label></li>
+                    </ul>
+                </section>
 
-                <p data-lang-en>
-                    Check the service you provide, your establishment, size and any exceptions against the Belgian scope criteria. Record your conclusion and check for sector-specific reporting rules.
-                </p>
-                <p data-lang-fr>
-                    Vérifiez le service fourni, le lieu d’établissement, la taille de l’organisation et les exceptions prévues en Belgique. Consignez votre conclusion et vérifiez les règles propres à votre secteur.
-                </p>
+                <section class="review-group">
+                    <h2 data-lang-en>NIS2 Requirements</h2>
+                    <h2 data-lang-fr>Exigences NIS2</h2>
 
-                <ul>
-                    <li data-lang-en>✅ <strong>Incident Reporting:</strong> For an in-scope significant incident, alert the CCB without undue delay. From awareness, allow at most 24 hours for the early warning and generally 72 hours for the incident notification (24 hours for trust service providers). The final report is due within one month of notification. If the incident is ongoing, send a progress report then and a final report within one month of handling the incident.</li>
-                    <li data-lang-fr>✅ <strong>Signalement d'Incidents :</strong> Pour un incident significatif soumis à la loi belge NIS2, prévenez le CCB sans délai injustifié. Dès la prise de connaissance, comptez au maximum 24 h pour l’alerte et en principe 72 h pour la notification (24 h pour les prestataires de services de confiance). Remettez le rapport final dans le mois suivant la notification. Si l’incident persiste, remettez alors un rapport d’avancement, puis le rapport final dans le mois suivant le traitement de l’incident.</li>
-                    <li data-lang-en>✅ <strong>Supply Chain Security:</strong> Assess and manage supplier security risks</li>
-                    <li data-lang-fr>✅ <strong>Sécurité de la Chaîne d'Approvisionnement :</strong> Évaluer et gérer les risques de sécurité des fournisseurs</li>
-                    <li data-lang-en>✅ <strong>Board Oversight:</strong> Ensure cybersecurity is a board-level concern</li>
-                    <li data-lang-fr>✅ <strong>Surveillance au Niveau du Conseil :</strong> Assurer que la cybersécurité est une préoccupation au niveau du conseil</li>
-                </ul>
+                    <p data-lang-en>
+                        Check the service you provide, your establishment, size and any exceptions against the Belgian scope criteria. Record your conclusion and check for sector-specific reporting rules.
+                    </p>
+                    <p data-lang-fr>
+                        Vérifiez le service fourni, le lieu d’établissement, la taille de l’organisation et les exceptions prévues en Belgique. Consignez votre conclusion et vérifiez les règles propres à votre secteur.
+                    </p>
 
-                <h2 data-lang-en>Employee Awareness</h2>
-                <h2 data-lang-fr>Sensibilisation des Employés</h2>
+                    <ul>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Incident Reporting:</strong> For an in-scope significant incident, alert the CCB without undue delay. From awareness, allow at most 24 hours for the early warning and generally 72 hours for the incident notification (24 hours for trust service providers). The final report is due within one month of notification. If the incident is ongoing, send a progress report then and a final report within one month of handling the incident.</span><span data-lang-fr><strong>Signalement d'Incidents :</strong> Pour un incident significatif soumis à la loi belge NIS2, prévenez le CCB sans délai injustifié. Dès la prise de connaissance, comptez au maximum 24 h pour l’alerte et en principe 72 h pour la notification (24 h pour les prestataires de services de confiance). Remettez le rapport final dans le mois suivant la notification. Si l’incident persiste, remettez alors un rapport d’avancement, puis le rapport final dans le mois suivant le traitement de l’incident.</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Supply Chain Security:</strong> Assess and manage supplier security risks</span><span data-lang-fr><strong>Sécurité de la Chaîne d'Approvisionnement :</strong> Évaluer et gérer les risques de sécurité des fournisseurs</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Board Oversight:</strong> Ensure cybersecurity is a board-level concern</span><span data-lang-fr><strong>Surveillance au Niveau du Conseil :</strong> Assurer que la cybersécurité est une préoccupation au niveau du conseil</span></span></label></li>
+                    </ul>
+                </section>
 
-                <ul>
-                    <li data-lang-en>✅ <strong>Phishing Training:</strong> Quarterly simulated phishing exercises</li>
-                    <li data-lang-fr>✅ <strong>Formation Anti-Phishing :</strong> Exercices de phishing simulés trimestriels</li>
-                    <li data-lang-en>✅ <strong>Password Policy:</strong> Minimum 12 characters, password manager recommended</li>
-                    <li data-lang-fr>✅ <strong>Politique de Mots de Passe :</strong> Minimum 12 caractères, gestionnaire de mots de passe recommandé</li>
-                    <li data-lang-en>✅ <strong>Clear Desk Policy:</strong> Lock screens, secure documents</li>
-                    <li data-lang-fr>✅ <strong>Politique de Bureau Net :</strong> Écrans verrouillés, documents sécurisés</li>
-                </ul>
+                <section class="review-group">
+                    <h2 data-lang-en>Employee Awareness</h2>
+                    <h2 data-lang-fr>Sensibilisation des Employés</h2>
 
-                <h2 data-lang-en>Incident Response Plan</h2>
-                <h2 data-lang-fr>Plan de Réponse aux Incidents</h2>
+                    <ul>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Phishing Training:</strong> Quarterly simulated phishing exercises</span><span data-lang-fr><strong>Formation Anti-Phishing :</strong> Exercices de phishing simulés trimestriels</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Password Policy:</strong> Minimum 12 characters, password manager recommended</span><span data-lang-fr><strong>Politique de Mots de Passe :</strong> Minimum 12 caractères, gestionnaire de mots de passe recommandé</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en><strong>Clear Desk Policy:</strong> Lock screens, secure documents</span><span data-lang-fr><strong>Politique de Bureau Net :</strong> Écrans verrouillés, documents sécurisés</span></span></label></li>
+                    </ul>
+                </section>
 
-                <ol>
-                    <li data-lang-en>Define incident classification criteria</li>
-                    <li data-lang-fr>Définir les critères de classification des incidents</li>
-                    <li data-lang-en>Establish response team and contact details</li>
-                    <li data-lang-fr>Établir l'équipe de réponse et les coordonnées</li>
-                    <li data-lang-en>Document escalation procedures</li>
-                    <li data-lang-fr>Documenter les procédures d'escalade</li>
-                    <li data-lang-en>Test the plan quarterly</li>
-                    <li data-lang-fr>Tester le plan trimestriellement</li>
-                </ol>
+                <section class="review-group">
+                    <h2 data-lang-en>Incident Response Plan</h2>
+                    <h2 data-lang-fr>Plan de Réponse aux Incidents</h2>
+
+                    <ol>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en>Define incident classification criteria</span><span data-lang-fr>Définir les critères de classification des incidents</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en>Establish response team and contact details</span><span data-lang-fr>Établir l'équipe de réponse et les coordonnées</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en>Document escalation procedures</span><span data-lang-fr>Documenter les procédures d'escalade</span></span></label></li>
+                        <li><label><input type="checkbox" autocomplete="off"><span><span data-lang-en>Test the plan quarterly</span><span data-lang-fr>Tester le plan trimestriellement</span></span></label></li>
+                    </ol>
+                </section>
 
                 <h2><span lang="en" data-lang-en>Official guidance</span><span lang="fr" data-lang-fr>Références officielles</span></h2>
                 <ul>
@@ -155,10 +154,10 @@
                     <li><a href="https://ccb.belgium.be/sites/default/files/2025-08/NIS2_Notification_guide_v1.3-EN.pdf" data-lang-en>CCB incident notification guide</a><a href="https://ccb.belgium.be/fr/news/la-notification-des-incidents-nis2" data-lang-fr>CCB : la notification des incidents NIS2</a></li>
                 </ul>
                 <div class="cta-section">
-                    <h3 data-lang-en>Need Help Strengthening Your Security?</h3>
-                    <h3 data-lang-fr>Besoin d'Aide pour Renforcer Votre Sécurité ?</h3>
-                    <a href="contact.html?topic=cyber-security#enquiry" class="btn btn-primary" data-lang-en>Contact Us</a>
-                    <a href="contact.html?topic=cyber-security#enquiry" class="btn btn-primary" data-lang-fr>Contactez-Nous</a>
+                    <h3 data-lang-en>Which actions should come first?</h3>
+                    <h3 data-lang-fr>Quelles actions traiter en priorité ?</h3>
+                    <a href="contact.html?topic=cyber-security#enquiry" class="btn btn-primary" data-lang-en>Plan a security review</a>
+                    <a href="contact.html?topic=cyber-security#enquiry" class="btn btn-primary" data-lang-fr>Préparer une revue de sécurité</a>
                 </div>
             </article>
         </div>
@@ -170,5 +169,6 @@
         </div>
     </footer>
     <script src="script.js" defer></script>
+    <script src="security-review.js" defer></script>
 </body>
 </html>

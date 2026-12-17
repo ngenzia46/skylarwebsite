@@ -105,6 +105,37 @@
                     <div lang="en" data-lang-en><p>Consider a 24-month example. Twenty seats at €15 per month cost €7,200. Add €3,000 for migration and training, €200 per month for support and €800 for overlapping contracts. The scenario totals €15,800 before tax. Replace each assumption with a quote. Deduct only expenses you can actually retire.</p></div>
                     <div lang="fr" data-lang-fr><p>Exemple sur 24 mois. Vingt licences à 15 € par mois représentent 7 200 €. Ajoutez 3 000 € de migration et de formation, 200 € de support mensuel et 800 € de chevauchement entre contrats. Le total atteint 15 800 € hors TVA. Remplacez chaque hypothèse par un devis et ne déduisez que les dépenses qui disparaîtront réellement.</p></div>
                 </section>
+                <section id="migration-estimate" aria-labelledby="estimate-title">
+                    <h2 id="estimate-title"><span data-lang-en>Compare a Microsoft 365 quote</span><span data-lang-fr>Comparer un devis Microsoft 365</span></h2>
+                    <p><span data-lang-en>Replace the example with your quote, excluding VAT. Use the average licence cost per user. Count only costs you can remove over the full period. If two contracts overlap, add the extra months once. Your figures stay on this page.</span><span data-lang-fr>Remplacez l’exemple par votre devis hors TVA. Indiquez le prix moyen par utilisateur. Déduisez uniquement les coûts supprimés sur toute la période. En cas de chevauchement, comptez les mois supplémentaires une seule fois. Vos chiffres restent sur cette page.</span></p>
+                    <div id="estimate-controls" data-model="microsoft365" hidden>
+                        <div class="estimate-fields">
+                            <label><span data-lang-en>Number of licences</span><span data-lang-fr>Nombre de licences</span>
+                                <input name="seats" type="number" min="1" max="100000" step="1" required value="20">
+                            </label>
+                            <label><span data-lang-en>Quote per licence per month (€)</span><span data-lang-fr>Prix mensuel par licence (€)</span>
+                                <input name="price" type="number" min="0" max="100000" step="0.01" required value="15">
+                            </label>
+                            <label><span data-lang-en>Duration in months</span><span data-lang-fr>Durée en mois</span>
+                                <input name="months" type="number" min="1" max="120" step="1" required value="24">
+                            </label>
+                            <label><span data-lang-en>Migration and training (€)</span><span data-lang-fr>Migration et formation (€)</span>
+                                <input name="setup" type="number" min="0" max="100000000" step="0.01" required value="3000">
+                            </label>
+                            <label><span data-lang-en>Monthly support (€)</span><span data-lang-fr>Support mensuel (€)</span>
+                                <input name="support" type="number" min="0" max="100000000" step="0.01" required value="200">
+                            </label>
+                            <label><span data-lang-en>Total contract overlap (€)</span><span data-lang-fr>Total du chevauchement des contrats (€)</span>
+                                <input name="overlap" type="number" min="0" max="100000000" step="0.01" required value="800">
+                            </label>
+                            <label><span data-lang-en>Monthly costs you can eliminate (€)</span><span data-lang-fr>Coûts mensuels supprimés (€)</span>
+                                <input name="retired" type="number" min="0" max="100000000" step="0.01" required value="0">
+                            </label>
+                        </div>
+                        <button type="button" class="estimate-reset"><span data-lang-en>Restore the example</span><span data-lang-fr>Reprendre l’exemple</span></button>
+                        <div id="estimate-result" role="status" aria-live="polite" aria-atomic="true"></div>
+                    </div>
+                </section>
                 <section id="section-4">
                     <h2><span lang="en" data-lang-en>Test a representative team first</span><span lang="fr" data-lang-fr>Tester avec une équipe représentative</span></h2>
                     <div lang="en" data-lang-en><p>Have a pilot team open a shared folder, co-edit a document and recover a deleted file. Give an external collaborator access to a sample folder, then remove it and verify the result. Record who owns each check and which issue would delay the next migration wave.</p></div>
@@ -207,6 +238,7 @@
 
     <!-- Scripts -->
     <script src="script.js" defer></script>
+    <script src="pilot-estimate.js" defer></script>
     <script src="cookie-consent.js" defer></script>
 </body>
 </html>

@@ -424,3 +424,20 @@
     .buyer-guide .article-body p { font-size: 10pt; line-height: 1.4; margin-bottom: .6em; }
     .estimate-fields, #estimate-result { break-inside: avoid; }
 }
+
+.estimate-fields label, #estimate-result dl > div { min-width: 0; overflow-wrap: anywhere; }
+.estimate-fields input[aria-invalid="true"] { border: 2px solid #a12020; }
+.estimate-reset {
+    padding: .65rem 0;
+    color: #233f7a;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+@media print {
+    .estimate-reset { display: none; }
+    .estimate-fields { grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+    .estimate-fields input { padding: .25rem; }
+}
