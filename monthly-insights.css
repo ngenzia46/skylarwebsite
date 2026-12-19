@@ -28,7 +28,7 @@
 
 .edition-card .blog-content {
     padding: clamp(1.25rem, 3vw, 2rem);
-    border-top: 3px solid var(--secondary-color);
+    border-top: 0;
 }
 
 .edition-card .edition-meta,
@@ -43,7 +43,7 @@
 }
 
 .edition-meta strong {
-    color: var(--secondary-dark);
+    color: #9c372e;
 }
 
 .edition-card .blog-title a {

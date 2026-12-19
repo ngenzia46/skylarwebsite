@@ -618,20 +618,6 @@ function setupContactForm() {
   });
 }
 
-function setupHoverTransitions() {
-  document
-    .querySelectorAll('.btn, .service-card, .blog-card, .testimonial-card')
-    .forEach((element) => {
-      element.addEventListener('mouseenter', () => {
-        element.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-      });
-
-      element.addEventListener('mouseleave', () => {
-        element.style.transition = 'all 0.3s ease';
-      });
-    });
-}
-
 function setupBackToTopButton() {
   const backToTopButton = document.querySelector('.back-to-top');
 
@@ -838,7 +824,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateLanguageContent(initialLanguage);
   setupNavigation();
   setupContactForm();
-  setupHoverTransitions();
   setupTestimonials();
   setupFaqItems();
   setupBlogFilters();
