@@ -1,8 +1,5 @@
 /* Service Pages Specific Styles */
 
-/* Import main styles for consistency */
-@import url('../styles.css');
-
 /* Language Switching Overrides */
 html[lang="en"] p[data-lang-en],
 html[lang="fr"] p[data-lang-fr],
