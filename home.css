@@ -4,8 +4,9 @@
   color: white;
   position: relative;
   isolation: isolate;
-  margin-top: var(--header-height);
-  background: var(--ink);
+  margin-top: var(--header-height, 5rem);
+  /* Keep the light copy legible even if the shared theme fails to load. */
+  background: var(--ink, #0b1e31);
 }
 .home-hero > .container { padding-block: clamp(3.75rem, 5.2vw, 5.5rem); }
 .home-hero-content { width: 52%; max-width: 39rem; }
@@ -26,7 +27,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--ink), rgba(11,30,49,.97) 13%, rgba(11,30,49,.83) 31%, transparent 58%);
+  background: linear-gradient(90deg, var(--ink, #0b1e31), rgba(11,30,49,.97) 13%, rgba(11,30,49,.83) 31%, transparent 58%);
 }
 .hero-kicker {
   margin-bottom: 1.4rem;
@@ -206,7 +207,7 @@ html[lang=fr] .home-hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.18rem); }
   .hero-cta { gap: .7rem; }
   .hero-image { position: relative; width: 100%; height: clamp(14rem, 60vw, 21rem); margin-top: .5rem; }
   .hero-image img { object-position: 82% 17%; }
-  .hero-image::after { background: linear-gradient(var(--ink), transparent 35%); }
+  .hero-image::after { background: linear-gradient(var(--ink, #0b1e31), transparent 35%); }
   .client-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem 1.35rem; }
   .client-logos img { max-width: 6rem; height: 2.65rem; }
   .client-logos img:nth-child(2) { height: 2rem; }

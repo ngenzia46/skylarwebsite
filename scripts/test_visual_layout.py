@@ -6,8 +6,19 @@ from urllib.parse import urlsplit
 def exercise_layout(browser, origin):
     context = browser.new_context(locale="en-GB", reduced_motion="reduce")
     page = context.new_page()
-    page.route("**/*", lambda route: route.continue_()
-               if urlsplit(route.request.url).hostname == "127.0.0.1" else route.abort())
+    def serve_asset(route):
+        url = urlsplit(route.request.url)
+        if url.hostname != "127.0.0.1":
+            return route.abort()
+        if url.path == "/styles.css" and not url.query:
+            # Simulate the old response still cached under the original URL.
+            return route.fulfill(content_type="text/css", body="""
+                .header .logo img { height: 120px !important; }
+                .hero-image img { max-height: 520px; padding: 1rem; }
+            """)
+        return route.continue_()
+
+    page.route("**/*", serve_asset)
     failures = []
 
     def check_layout(path, width, lang):
@@ -28,6 +39,9 @@ def exercise_layout(browser, origin):
             }
             const menu = innerWidth > 1024 ? one('.navbar') : one('.language-switcher');
             if (rect(one('.logo')).right > rect(menu).left + 1) issues.push('header overlap');
+            const mark = rect(one('.header .logo img'));
+            const header = rect(one('.header'));
+            if (mark.top < header.top || mark.bottom > header.bottom) issues.push('oversized logo');
             for (const el of visible('.logo, .language-switcher, h1, .hero-cta a, .action-link, ' +
                     '.client-logos img, .planning-links a, .service-enquiry, .form-control, .btn-submit')) {
                 const r = rect(el);
@@ -35,6 +49,13 @@ def exercise_layout(browser, origin):
                     issues.push('clipped ' + (el.className || el.tagName));
             }
             if (one('.home-hero')) {
+                const hero = one('.home-hero');
+                if (getComputedStyle(hero).backgroundColor !== 'rgb(11, 30, 49)' ||
+                    !getComputedStyle(one('.hero-image'), '::after').backgroundImage.includes('gradient'))
+                    issues.push('missing navy background or photo shading');
+                const photo = rect(one('.hero-image img'));
+                if (innerWidth > 760 && Math.abs(photo.height - rect(hero).height) > 1)
+                    issues.push('photo does not fill the hero');
                 const banner = one('#cookieConsent');
                 if (banner && rect(banner).height &&
                         rect(banner).top < rect(one('.hero-cta .btn-primary')).bottom)
