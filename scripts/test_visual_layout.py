@@ -4,7 +4,6 @@ from urllib.parse import urlsplit
 
 
 def exercise_layout(browser, origin):
-    preview(browser, origin)
     context = browser.new_context(locale="en-GB", reduced_motion="reduce")
     page = context.new_page()
     page.route("**/*", lambda route: route.continue_()
@@ -69,28 +68,3 @@ def exercise_layout(browser, origin):
         print("70 bilingual layout checks passed")
     finally:
         context.close()
-# Temporary PR previews of public site fixtures. Delete after review.
-def preview(browser, origin):
-    import base64
-    from urllib.parse import urlsplit
-    page = browser.new_page(reduced_motion="reduce", device_scale_factor=0.72)
-    page.route("**/*", lambda route: route.continue_()
-               if urlsplit(route.request.url).hostname == "127.0.0.1" else route.abort())
-    for name, path, width, height, top in [
-        ("compact", "?lang=fr", 1025, 800, 0), ("consent", "?lang=en", 390, 844, 0),
-        ("director", "?lang=fr", 1280, 950, 1350), ("blog", "blog.html?lang=en", 1280, 920, 0),
-        ("form", "contact.html?lang=fr", 320, 900, 0), ("phone", "?lang=fr", 360, 800, 0),
-        ("tablet", "?lang=fr", 768, 920, 0), ("tail", "?lang=en", 1280, 1050, 5000)
-    ]:
-        page.set_viewport_size({"width":width,"height":height})
-        page.goto(origin+"/"+path)
-        if name == 'consent':
-            page.locator("#cookieConsent").wait_for(state="visible")
-        if name == 'director':
-            page.locator('#cookieDecline').click()
-        page.evaluate("y => window.scrollTo(0, y)",top)
-        jpeg = page.screenshot(type="jpeg",quality=65)
-        encoded = base64.b64encode(jpeg).decode()
-        for i in range(0,len(encoded),5000):
-            print("RENDER",name,encoded[i:i+5000],flush=True)
-    page.close()

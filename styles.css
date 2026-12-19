@@ -1393,10 +1393,14 @@ html[lang=en] a.btn[data-lang-en], html[lang=fr] a.btn[data-lang-fr] { display: 
 .footer a:hover { color: white; text-decoration: underline; text-underline-offset: .2em; }
 .footer .contact-info li { display: flex; gap: .8rem; align-items: baseline; }
 .footer .contact-info i { color: var(--coral); }
-.footer .social-links { display: flex; gap: .4rem; margin: 0; }
-.footer .social-links a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffff4d; border-radius: 50%; }
-.footer .social-links a:hover { background: #1e405c; text-decoration: none; }
-.footer .social-links i { font-size: 1.15rem; }
+.footer .social-links { display: grid; justify-items: start; margin: 0; }
+.footer .social-links a { display: flex; align-items: center; min-height: 2rem; }
+/* Keep platform names visible even when the external icon font is blocked. */
+:is(.footer, .contact-grid) .social-links a[aria-label]::before { content: attr(aria-label); }
+:is(.footer, .contact-grid) .social-links a[aria-label] i { display: none; }
+@media (pointer: coarse) {
+  .footer .social-links a { min-height: 44px; }
+}
 .footer-bottom {
   border-top: 1px solid #ffffff36;
   padding: 1.5rem 3.35rem 0 0;
@@ -1731,6 +1735,8 @@ html[lang="fr"] li[data-lang-fr] {
   body .page-hero .hero-subtitle { color: #e1ebf4; opacity: 1; animation: none; }
   body .page-hero::before, body .page-hero::after { content: none; }
   body .page-hero .breadcrumbs { color: #d5e0ec; }
+  html[lang=en] .breadcrumbs a[data-lang-en],
+  html[lang=fr] .breadcrumbs a[data-lang-fr] { display: inline !important; }
   body .page-hero .breadcrumbs a { color: white; text-decoration: underline; text-underline-offset: .2em; }
   .page-hero :focus-visible, .footer :focus-visible, .cta-section :focus-visible { outline-color: white; }
 }

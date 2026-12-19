@@ -227,6 +227,9 @@ html[lang=fr] .home-hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.18rem); }
     text-underline-offset: .3em;
   }
 }
+@media (min-width: 360px) and (max-width: 379px) {
+  .hero-cta .btn-primary::after { display: none; }
+}
 @media (max-width: 359px) {
   .hero-cta .btn { width: 100%; }
 }

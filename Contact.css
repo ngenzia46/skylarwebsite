@@ -134,29 +134,8 @@ html[lang="fr"] .social-links h3[data-lang-fr] {
     display: block;
 }
 
-.social-icons {
-    display: flex;
-    gap: 1rem;
-}
-
-.social-icons a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
-    color: var(--white-color);
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-    box-shadow: 0 5px 15px rgba(81, 106, 218, 0.2);
-}
-
-.social-icons a:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(81, 106, 218, 0.3);
-}
+.social-icons { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.social-icons a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Contact Form */
 .contact-form-container {
@@ -179,7 +158,6 @@ html[lang="fr"] .social-links h3[data-lang-fr] {
 
 .contact-grid > *, .method-details { min-width: 0; overflow-wrap: anywhere; }
 .contact-grid a { color: #254c96; text-decoration: underline; text-underline-offset: .15em; }
-.contact-grid .social-icons a { text-decoration: none; color: white; background: var(--secondary-blue); }
 .contact-form .form-group { display: block; }
 .contact-form .form-group[hidden] { display: none; }
 .contact-form .form-control { min-width: 0; max-width: 100%; padding: .8rem; border: 1px solid #8794a8; }
