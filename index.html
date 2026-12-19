@@ -16,7 +16,10 @@
     <meta property="og:url" content="https://www.skylar-solutions.com/">
     <meta property="og:title" content="Skylar Solutions | AI, data and software for regulated teams in EU & Africa">
     <meta property="og:description" content="Transform your business with Skylar Solutions - Your trusted partner for innovative technology solutions in Belgium and across Africa, with expertise in EU regulations and African market needs.">
-    <meta property="og:image" content="https://www.skylar-solutions.com/images/hero-illustration.webp">
+    <meta property="og:image" content="https://www.skylar-solutions.com/images/consulting.webp">
+    <meta property="og:image:width" content="1536">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="Two colleagues reviewing a project on a laptop">
     <meta property="og:locale" content="en_GB">
     <meta property="og:locale:alternate" content="fr_FR">
 
@@ -25,7 +28,7 @@
     <meta property="twitter:url" content="https://www.skylar-solutions.com/">
     <meta property="twitter:title" content="Skylar Solutions | AI, data and software for regulated teams in EU & Africa">
     <meta property="twitter:description" content="Transform your business with Skylar Solutions - Your trusted partner for innovative technology solutions in Belgium and across Africa, with expertise in EU regulations and African market needs.">
-    <meta property="twitter:image" content="https://www.skylar-solutions.com/images/hero-illustration.webp">
+    <meta property="twitter:image" content="https://www.skylar-solutions.com/images/consulting.webp">
 
     <!-- Language Alternatives -->
     <link rel="alternate" hreflang="en" href="https://www.skylar-solutions.com/" />
@@ -52,6 +55,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="monthly-insights.css">
+    <link rel="stylesheet" href="home.css">
     
     <!-- Cookie Consent -->
     <link rel="stylesheet" href="cookie-consent.css">
@@ -218,7 +222,7 @@
     <header class="header">
         <div class="container">
             <a href="index.html" class="logo">
-                <img src="logo/logo_transparent.png" style="height: 180px; width: auto;" alt="Skylar Solutions Logo">
+                <img src="logo/mark.svg" width="40" height="42" alt=""><span>Skylar <b>Solutions</b></span>
             </a>
             <div class="navbar-container">
                 <button type="button" class="navbar-toggle" aria-label="Menu" aria-expanded="false" aria-controls="primary-menu">☰</button>
@@ -252,62 +256,38 @@
 
     <!-- Hero Section -->
     <section class="home-hero">
+        <div class="hero-image">
+            <img src="images/consulting.webp" srcset="images/consulting-small.webp 720w, images/consulting.webp 1536w"
+                 sizes="(max-width: 760px) 100vw, 75vw" fetchpriority="high" width="1536" height="1024" alt="">
+        </div>
         <div class="container">
             <div class="home-hero-content">
                 <p class="hero-kicker" data-lang-en>IT consulting · Wavre, Belgium</p>
-                <p class="hero-kicker" data-lang-fr>Conseil informatique · Wavre, Belgique</p>
-
-                <h1 data-lang-en>AI, data and software for regulated teams</h1>
-                <h1 data-lang-fr>IA, données et logiciels pour les secteurs réglementés</h1>
-                
-                <p class="hero-subtitle" data-lang-en>We help pharma, finance and public-sector teams automate manual work, build reporting tools and secure business applications.</p>
-                <p class="hero-subtitle" data-lang-fr>Nous aidons les équipes de la pharma, de la finance et du secteur public à automatiser les tâches manuelles, à fiabiliser leurs rapports et à sécuriser leurs applications.</p>
-                
+                <p class="hero-kicker" data-lang-fr>Conseil IT · Wavre, Belgique</p>
+                <h1 data-lang-en>AI, data and software for <em>regulated teams</em></h1>
+                <h1 data-lang-fr>IA, données et logiciels pour les <em>secteurs réglementés</em></h1>
+                <p class="hero-subtitle" data-lang-en>We help teams in pharma, finance and government automate routine work, improve reporting and secure their applications.</p>
+                <p class="hero-subtitle" data-lang-fr>Nous aidons les équipes de la pharma, de la finance et du secteur public à automatiser leurs tâches, à fiabiliser leurs rapports et à sécuriser leurs applications.</p>
                 <div class="hero-cta">
-                    <a href="contact.html?topic=consultation#enquiry" class="btn btn-primary" data-lang-en>Discuss your project</a>
-                    <a href="contact.html?topic=consultation#enquiry" class="btn btn-primary" data-lang-fr>Parler de votre projet</a>
-                    
-                    <a href="services/services.html" class="btn btn-outline" data-lang-en>Explore Services</a>
-                    <a href="services/services.html" class="btn btn-outline" data-lang-fr>Explorer les Services</a>
+                    <a href="contact.html?topic=consultation#enquiry" class="btn btn-primary"><span data-lang-en>Discuss your project</span><span data-lang-fr>Parler de votre projet</span></a>
+                    <a href="services/services.html" class="btn btn-outline"><span data-lang-en>Explore services</span><span data-lang-fr>Nos services</span></a>
                 </div>
             </div>
-            <div class="hero-image">
-                <picture>
-                    <source media="(max-width: 768px)" srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1'%20height='1'/%3E">
-                    <img src="images/hero-illustration.webp" srcset="images/hero-mobile.webp 600w, images/hero-illustration.webp 1200w" sizes="50vw" fetchpriority="high" width="1200" height="800" alt="">
-                </picture>
-            </div>
-        </div>
-        <div class="container planning-links">
-            <a href="blog-ai-belgium.html#pilot-estimate" data-guide="ai">
-                <strong><span data-lang-en>AI pilot calculator</span><span data-lang-fr>Simulateur de projet IA</span></strong>
-                <small><span data-lang-en>How many cases cover the cost?</span><span data-lang-fr>Combien de dossiers pour rentabiliser le pilote ?</span></small>
-            </a>
-            <a href="blog-microsoft365-belgium.html#migration-estimate" data-guide="microsoft365">
-                <strong><span data-lang-en>Microsoft 365 budget</span><span data-lang-fr>Budget Microsoft 365</span></strong>
-                <small><span data-lang-en>Compare a quote with current costs.</span><span data-lang-fr>Comparez un devis à vos coûts actuels.</span></small>
-            </a>
-            <a href="blog-cyber-checklist-2026.html#review" data-guide="cyber">
-                <strong><span data-lang-en>Cybersecurity checklist</span><span data-lang-fr>Revue de cybersécurité</span></strong>
-                <small><span data-lang-en>Review 19 items and print open actions.</span><span data-lang-fr>Passez 19 points en revue et imprimez le suivi.</span></small>
-            </a>
         </div>
     </section>
 
     <!-- Trusted By Section -->
     <section class="trusted-by">
         <div class="container">
-            <h2 class="section-subtitle" data-lang-en>Trusted by industry leaders</h2>
-            <h2 class="section-subtitle" data-lang-fr>Ils nous font confiance</h2>
+            <h2 class="section-subtitle" data-lang-en>Selected clients</h2>
+            <h2 class="section-subtitle" data-lang-fr>Nos références</h2>
             <div class="client-logos">
-                <!-- Already using WebP -->
-                <img src="images/client 1 - gsk.webp" style="max-height: 40px; width: auto;" loading="lazy" alt="GSK client logo">
-                
-                <img src="images/client 2 - UCB.webp" style="max-height: 40px; width: auto;" loading="lazy" alt="UCB client logo">
-                <img src="images/CLIENT 3 - BGFI BANK.png" style="max-height: 40px; width: auto;" loading="lazy" alt="BGFI Bank client logo">
-                <img src="images/Client 4 - SPF Finances.webp" style="max-height: 40px; width: auto;" loading="lazy" alt="SPF Finances client logo">
-                <img src="images/Client 5 - Citibank.png" style="max-height: 40px; width: auto;" loading="lazy" alt="Citibank client logo">
-                <img src="images/CLIENT 6 - GE Money.webp" style="max-height: 40px; width: auto;" loading="lazy" alt="GE Money client logo">
+                <img src="images/client 1 - gsk.webp" alt="GSK client logo">
+                <img src="images/client 2 - UCB.webp" alt="UCB client logo">
+                <img src="images/CLIENT 3 - BGFI BANK.png" alt="BGFI Bank client logo">
+                <img src="images/Client 4 - SPF Finances.webp" alt="SPF Finances client logo">
+                <img src="images/Client 5 - Citibank.png" alt="Citibank client logo">
+                <img src="images/CLIENT 6 - GE Money.webp" alt="GE Money client logo">
             </div>
         </div>
     </section>
@@ -315,162 +295,95 @@
     <!-- Services Section -->
     <section class="key-services">
         <div class="container">
-            <div class="section-header">
-                <h2 class="section-title" data-lang-en>Our Services</h2>
-                <h2 class="section-title" data-lang-fr>Nos Services</h2>
-                
-                <p class="section-description" data-lang-en>Comprehensive technology solutions tailored to your business needs</p>
-                <p class="section-description" data-lang-fr>Solutions technologiques complètes adaptées à vos besoins</p>
+            <div class="section-heading">
+                <h2><span data-lang-en>Our services</span><span data-lang-fr>Nos services</span></h2>
+                <a class="action-link" href="services/services.html"><span data-lang-en>All services</span><span data-lang-fr>Tous les services</span></a>
             </div>
             
             <div class="services-grid">
                 <article class="service-card">
-                    <div class="card-icon">
-                        <i class="fas fa-laptop-code"></i>
-                    </div>
+                    <svg class="card-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="5" width="34" height="30" rx="3"/><path d="M3 13h34M8 9h1m4 0h1"/><path class="accent" d="m15 19-5 5 5 5m10-10 5 5-5 5m-4-11-2 12"/></svg>
                     <h3 data-lang-en>Application Development</h3>
-                    <h3 data-lang-fr>Développement d'Applications</h3>
+                    <h3 data-lang-fr>Développement d’applications</h3>
                     
                     <p data-lang-en>Map the hand-offs, define who can approve each step and scope a first working application.</p>
                     <p data-lang-fr>Décrivez le circuit actuel, précisez qui valide chaque étape et définissez une première version de l’application.</p>
                     
-                    <a href="services/app-development.html" class="btn btn-outline" data-lang-en>Replace a spreadsheet hand-off</a>
-                    <a href="services/app-development.html" class="btn btn-outline" data-lang-fr>Remplacer un échange de tableurs</a>
+                    <a href="services/app-development.html" class="action-link" data-lang-en><span>Replace a spreadsheet hand-off</span></a>
+                    <a href="services/app-development.html" class="action-link" data-lang-fr><span>Remplacer un échange de tableurs</span></a>
                 </article>
 
                 <article class="service-card">
-                    <div class="card-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
+                    <svg class="card-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 16 17 9m6 0 10 7M7 24l10 7m6 0 10-7M10 20h5m5-9v4m0 10v4m5-9h5"/><circle cx="6" cy="20" r="4"/><circle cx="34" cy="20" r="4"/><circle cx="20" cy="7" r="4"/><circle cx="20" cy="33" r="4"/><circle class="accent" cx="20" cy="20" r="5"/></svg>
                     <h3 data-lang-en>AI & Data Sciences</h3>
-                    <h3 data-lang-fr>IA & Sciences des Données</h3>
+                    <h3 data-lang-fr>IA et science des données</h3>
                     
                     <p data-lang-en>Choose one decision, identify the data it needs and agree on a test for the pilot.</p>
                     <p data-lang-fr>Choisissez une décision à éclairer, identifiez les données utiles et fixez un critère pour évaluer le pilote.</p>
                     
-                    <a href="services/ai-data-sciences.html" class="btn btn-outline" data-lang-en>Test an AI or reporting pilot</a>
-                    <a href="services/ai-data-sciences.html" class="btn btn-outline" data-lang-fr>Cadrer un pilote IA ou décisionnel</a>
+                    <a href="services/ai-data-sciences.html" class="action-link" data-lang-en><span>Test an AI or reporting pilot</span></a>
+                    <a href="services/ai-data-sciences.html" class="action-link" data-lang-fr><span>Cadrer un pilote IA ou décisionnel</span></a>
                 </article>
 
                 <article class="service-card">
-                    <div class="card-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
+                    <svg class="card-icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C17 6 10 8 5 8v9q0 13 15 20 15-7 15-20V8c-5 0-12-2-15-5Z"/><path class="accent" d="m13 19 5 5 9-10"/></svg>
                     <h3 data-lang-en>Cyber Security</h3>
                     <h3 data-lang-fr>Cybersécurité</h3>
                     
                     <p data-lang-en>Identify the systems in scope, the evidence to collect and the risks to address first.</p>
                     <p data-lang-fr>Délimitez les systèmes à examiner, les preuves à réunir et les risques à traiter en priorité.</p>
                     
-                    <a href="services/cyber-security.html" class="btn btn-outline" data-lang-en>Prioritise a security review</a>
-                    <a href="services/cyber-security.html" class="btn btn-outline" data-lang-fr>Cibler une revue de sécurité</a>
+                    <a href="services/cyber-security.html" class="action-link" data-lang-en><span>Prioritise a security review</span></a>
+                    <a href="services/cyber-security.html" class="action-link" data-lang-fr><span>Cibler une revue de sécurité</span></a>
                 </article>
             </div>
-            
-            <div class="services-cta">
-                <a href="services/services.html" class="btn btn-primary" data-lang-en>View All Services</a>
-                <a href="services/services.html" class="btn btn-primary" data-lang-fr>Voir Tous les Services</a>
-            </div>
-        </div>
-    </section>
-    
-    <!-- About Section -->
-    <section class="about-section">
-        <div class="container">
-            <div class="about-grid">
-                <div class="about-content">
-                    <div class="section-header">
-                        <h2 class="section-title" data-lang-en>Why Choose Skylar Solutions</h2>
-                        <h2 class="section-title" data-lang-fr>Pourquoi Choisir Skylar Solutions</h2>
-                    </div>
-                    
-                    <p class="about-lead" data-lang-en>We are determined to help our clients navigate with confidence in this constantly changing technological environment through innovative solutions that drive growth.</p>
-                    <p class="about-lead" data-lang-fr>Nous sommes déterminés à aider nos clients à naviguer avec confiance dans cet environnement technologique en constante évolution grâce à des solutions innovantes qui stimulent la croissance.</p>
-                    
-                    <div class="features-list">
-                        <div class="feature-item">
-                            <i class="fas fa-handshake"></i>
-                            <div>
-                                <h3 data-lang-en>Trusted Partnership</h3>
-                                <h3 data-lang-fr>Partenariat de Confiance</h3>
-                                <p data-lang-en>We build long-term relationships based on trust and mutual success.</p>
-                                <p data-lang-fr>Nous construisons des relations à long terme basées sur la confiance et le succès mutuel.</p>
-                            </div>
-                        </div>
-                        
-                        <div class="feature-item">
-                            <i class="fas fa-lightbulb"></i>
-                            <div>
-                                <h3 data-lang-en>Innovative Solutions</h3>
-                                <h3 data-lang-fr>Solutions Innovantes</h3>
-                                <p data-lang-en>We leverage cutting-edge technologies to deliver real business value.</p>
-                                <p data-lang-fr>Nous utilisons des technologies de pointe pour générer une réelle valeur commerciale.</p>
-                            </div>
-                        </div>
-                        
-                        <div class="feature-item">
-                            <i class="fas fa-chart-line"></i>
-                            <div>
-                                <h3 data-lang-en>Results-Driven</h3>
-                                <h3 data-lang-fr>Axé sur les Résultats</h3>
-                                <p data-lang-en>We focus on delivering measurable outcomes aligned with your objectives.</p>
-                                <p data-lang-fr>Nous nous concentrons sur l'obtention de résultats mesurables alignés sur vos objectifs.</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="about-cta">
-                        <a href="about.html" class="btn btn-outline" data-lang-en>Learn More About Us</a>
-                        <a href="about.html" class="btn btn-outline" data-lang-fr>En Savoir Plus Sur Nous</a>
-                    </div>
-                </div>
-                
-                <div class="about-image">
-                    <img src="images/about-image.webp" loading="lazy" alt="Skylar Solutions Team">
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="testimonials-section">
-        <div class="container section-header">
-            <h2 class="section-title" data-lang-en>Who will you work with?</h2>
-            <h2 class="section-title" data-lang-fr>Avec qui travaillerez-vous ?</h2>
-            <p class="section-description" data-lang-en>Arthur Ngenzi, Managing Director, brings experience in IT programme delivery, supplier negotiations and resource planning in regulated industries.</p>
-            <p class="section-description" data-lang-fr>Arthur Ngenzi, directeur général, accompagne les organisations de secteurs réglementés dans le pilotage de programmes informatiques, la négociation avec les fournisseurs et la planification des ressources.</p>
-            <a href="about.html#team" class="btn btn-outline" data-lang-en>Meet the team</a>
-            <a href="about.html#team" class="btn btn-outline" data-lang-fr>Découvrir l’équipe</a>
         </div>
     </section>
 
-    <!-- CTA Section -->
-    <section class="cta-banner">
+    <section class="planning">
         <div class="container">
-            <div class="cta-content">
-                <h2 data-lang-en>Ready to Transform Your Business?</h2>
-                <h2 data-lang-fr>Prêt à Transformer Votre Entreprise ?</h2>
-                
-                <p data-lang-en>Let's discuss how our expertise can address your specific challenges and goals</p>
-                <p data-lang-fr>Discutons de la façon dont notre expertise peut répondre à vos défis et objectifs spécifiques</p>
-                
-                <div class="cta-buttons">
-                    <a href="contact.html?topic=consultation#enquiry" class="btn btn-primary" data-lang-en>Discuss your project</a>
-                    <a href="contact.html?topic=consultation#enquiry" class="btn btn-primary" data-lang-fr>Parler de votre projet</a>
-                </div>
+            <h2><span data-lang-en>Project planning tools</span><span data-lang-fr>Outils de planification</span></h2>
+        </div>
+        <div class="container planning-links">
+            <a href="blog-ai-belgium.html#pilot-estimate" data-guide="ai">
+                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8m-8 5h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0v3M8 18h1m3 0h1"/></svg>
+                <strong><span data-lang-en>AI pilot calculator</span><span data-lang-fr>Simulateur de projet IA</span></strong>
+                <small><span data-lang-en>How many cases cover the cost?</span><span data-lang-fr>Combien de dossiers pour rentabiliser le pilote ?</span></small>
+            </a>
+            <a href="blog-microsoft365-belgium.html#migration-estimate" data-guide="microsoft365">
+                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+                <strong><span data-lang-en>Microsoft 365 budget</span><span data-lang-fr>Budget Microsoft 365</span></strong>
+                <small><span data-lang-en>Compare a quote with current costs.</span><span data-lang-fr>Comparez un devis à vos coûts actuels.</span></small>
+            </a>
+            <a href="blog-cyber-checklist-2026.html#review" data-guide="cyber">
+                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 5v5q0 8 9 12 9-4 9-12V5zM8 12l3 3 5-6"/></svg>
+                <strong><span data-lang-en>Cybersecurity checklist</span><span data-lang-fr>Revue de cybersécurité</span></strong>
+                <small><span data-lang-en>Review 19 items and print open actions.</span><span data-lang-fr>Passez 19 points en revue et imprimez le suivi.</span></small>
+            </a>
+        </div>
+    </section>
+
+    <section class="director">
+        <div class="container">
+            <figure>
+                <img src="images/Arthur Ngenzi.webp" width="800" height="800" alt="Arthur Ngenzi" loading="lazy">
+                <figcaption>Arthur Ngenzi <span data-lang-en>Managing Director</span><span data-lang-fr>Directeur général</span></figcaption>
+            </figure>
+            <div>
+                <h2><span data-lang-en>Who will you work with?</span><span data-lang-fr>Avec qui travaillerez-vous ?</span></h2>
+                <p data-lang-en>Arthur Ngenzi leads Skylar Solutions in Wavre. He works with organisations in regulated sectors on IT programme delivery, supplier negotiations and resource planning.</p>
+                <p data-lang-fr>Arthur Ngenzi dirige Skylar Solutions à Wavre. Il accompagne les organisations des secteurs réglementés dans le pilotage de programmes informatiques, la négociation avec les fournisseurs et la planification des ressources.</p>
+                <a class="action-link" href="about.html#team"><span data-lang-en>Meet the team</span><span data-lang-fr>Découvrir l’équipe</span></a>
             </div>
         </div>
     </section>
-    
-    <!-- Latest Blog Posts -->
+
     <section class="blog-preview">
         <div class="container">
-            <div class="section-header">
-                <h2 class="section-title" data-lang-en>Latest Insights</h2>
-                <h2 class="section-title" data-lang-fr>Dernières Actualités</h2>
-                <p class="section-description" data-lang-en>Stay updated with industry trends and our latest thinking</p>
-                <p class="section-description" data-lang-fr>Restez informé des tendances de l'industrie et de nos dernières réflexions</p>
+            <div class="section-heading">
+                <h2><span data-lang-en>Latest insights</span><span data-lang-fr>Dernières publications</span></h2>
+                <a class="action-link" href="blog.html"><span data-lang-en>All articles</span><span data-lang-fr>Tous les articles</span></a>
             </div>
-            
             <div class="blog-grid">
                 <article class="blog-card edition-card" data-category="business">
                     <img class="edition-thumbnail" src="images/editions/drc-inspection-follow-up-480.webp" srcset="images/editions/drc-inspection-follow-up-480.webp 480w, images/editions/drc-inspection-follow-up.jpg 762w"
@@ -496,34 +409,20 @@
                     </div>
                 </article>
             </div>
-            
-            <div class="blog-cta">
-                <a href="blog.html" class="btn btn-outline" data-lang-en>View All Articles</a>
-                <a href="blog.html" class="btn btn-outline" data-lang-fr>Voir Tous les Articles</a>
+            <div class="updates">
+                <p data-lang-en>Get new articles by email. We only send updates on request.</p>
+                <p data-lang-fr>Recevez nos articles par e-mail, uniquement sur demande.</p>
+                <a class="action-link" href="contact.html?topic=insight-updates#enquiry"><span data-lang-en>Request updates</span><span data-lang-fr>Recevoir les actualités</span></a>
             </div>
         </div>
     </section>
 
-    <!-- Newsletter Section -->
-    <section class="newsletter-section">
-        <div class="container">
-            <div class="newsletter-content">
-                <div class="newsletter-text">
-                    <h2 data-lang-en>Stay Updated with Industry Insights</h2>
-                    <h2 data-lang-fr>Restez Informé des Tendances du Secteur</h2>
-                    <p data-lang-en>Subscribe to our newsletter for the latest in technology and digital transformation</p>
-                    <p data-lang-fr>Abonnez-vous à notre newsletter pour les dernières actualités en technologie et transformation digitale</p>
-                </div>
-                
-                <div class="newsletter-form" role="group" aria-label="Insight updates">
-                    <div class="form-group">
-                        <a href="contact.html?topic=insight-updates#enquiry" class="btn btn-primary" data-lang-en>Request updates</a>
-                        <a href="contact.html?topic=insight-updates#enquiry" class="btn btn-primary" data-lang-fr>Recevoir les actualites</a>
-                    </div>
-                    <p class="privacy-consent" data-lang-en>We will only send research updates when you explicitly request them through our contact form.</p>
-                    <p class="privacy-consent" data-lang-fr>Nous envoyons des actualites uniquement lorsque vous en faites la demande explicite via notre formulaire de contact.</p>
-                </div>
-            </div>
+    <section class="cta-banner">
+        <div class="container cta-content">
+            <h2><span data-lang-en>What are you working on?</span><span data-lang-fr>Quel est votre projet ?</span></h2>
+            <p data-lang-en>Tell us which task takes too long or where your team needs better data.</p>
+            <p data-lang-fr>Quelle tâche prend trop de temps ? Quelles données manquent à votre équipe ?</p>
+            <a href="contact.html?topic=consultation#enquiry" class="btn btn-primary"><span data-lang-en>Discuss your project</span><span data-lang-fr>Parler de votre projet</span></a>
         </div>
     </section>
 
@@ -532,14 +431,9 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-col">
-                    <img src="logo/logo_transparent.png" alt="Skylar Solutions Logo" class="footer-logo" style="height: 180px; width: auto;">
+                    <a href="index.html" class="footer-logo"><img src="logo/mark.svg" width="40" height="42" alt=""><span>Skylar <b>Solutions</b></span></a>
                     <p data-lang-en>Your trusted partner for digital transformation and innovative technology solutions.</p>
                     <p data-lang-fr>Votre partenaire de confiance pour la transformation digitale et les solutions technologiques innovantes.</p>
-                    <div class="social-links">
-                        <a href="https://www.linkedin.com/company/skylarsolution" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                        <a href="https://twitter.com/skylarsolution" target="_blank" rel="noopener" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                        <a href="https://www.facebook.com/skylarsolution" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
-                    </div>
                 </div>
 
                 <div class="footer-col">

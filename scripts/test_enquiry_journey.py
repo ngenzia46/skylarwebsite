@@ -14,6 +14,7 @@ from test_buying_guides import exercise_buying_guides
 from test_consultation import exercise_consultation
 from test_project_tools import exercise_project_tools
 from test_production import exercise_production
+from test_visual_layout import exercise_layout
 
 
 def exercise(browser, origin):
@@ -94,13 +95,14 @@ if __name__ == "__main__":
         Thread(target=server.serve_forever, daemon=True).start()
         browser = playwright.chromium.launch(channel=os.getenv("CHROME_CHANNEL"))
         try:
+            exercise_layout(browser, f"http://127.0.0.1:{server.server_port}")
             exercise(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_consultation(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_buyers(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_buying_guides(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_project_tools(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_production(browser, f"http://127.0.0.1:{server.server_port}")
-            print("All six site journey suites passed")
+            print("All seven site journey suites passed")
         finally:
             browser.close()
             server.shutdown()
