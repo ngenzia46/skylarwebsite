@@ -74,10 +74,14 @@ function updateLanguageControls(lang) {
 
 function updateLanguageContent(lang) {
   document.documentElement.setAttribute('lang', lang);
+  let saved = false;
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+    saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) === lang;
   } catch {
-    // Preserve the language on internal page links when browser storage is unavailable.
+    // Some browsers throw on access, others silently discard the write.
+  }
+  if (!saved) {
     document.querySelectorAll('a[href]').forEach(link => {
       const raw = link.getAttribute('href');
       if (raw.startsWith('#') || link.hasAttribute('download')) return;
@@ -101,9 +105,36 @@ function updateLanguageContent(lang) {
   setLanguageVisibility(lang);
   updateLanguageControls(lang);
   updateEnquiryFields(lang);
+  const skip = document.querySelector('.skip-content');
+  if (skip) skip.textContent = lang === 'fr' ? 'Aller au contenu' : 'Skip to content';
+  document.querySelector('.back-to-top')?.setAttribute('aria-label',
+    lang === 'fr' ? 'Retour en haut' : 'Back to top');
+  document.dispatchEvent(new Event('language-updated'));
 }
 
-function showFormMessage(form, message, type) {
+const deliveryMessages = {
+  pending: ['Sending…', 'Envoi en cours…'],
+  rejected: ['Submission declined. Check your details or send your enquiry by email.',
+    'Envoi refusé. Vérifiez vos coordonnées ou envoyez votre demande par courriel.'],
+  busy: ['Too many attempts. Please try again later or send your enquiry by email.',
+    'Trop de tentatives. Veuillez réessayer plus tard ou nous écrire par courriel.'],
+  network: ['Delivery is unconfirmed. Check your connection and retry, or copy your enquiry for email.',
+    'Envoi non confirmé. Vérifiez votre connexion et réessayez, ou copiez votre demande pour l’envoyer par courriel.'],
+  timeout: ['Delivery is unconfirmed. The service took too long to respond. Your text is still here.',
+    'Envoi non confirmé. Le service a mis trop de temps à répondre. Votre texte est conservé.'],
+  unconfirmed: ['Delivery is unconfirmed. Your text is still here. You can retry or contact us by email.',
+    'Envoi non confirmé. Votre texte est conservé. Vous pouvez réessayer ou nous écrire par courriel.'],
+  sent: ['Thank you for your message. We will get back to you shortly.',
+    'Merci pour votre message. Nous reviendrons vers vous sous peu.'],
+  edited: ['Message sent. Your later edits are still in the form and have not been sent.',
+    'Message envoyé. Vos modifications ultérieures sont conservées dans le formulaire et restent à envoyer.'],
+};
+
+function deliveryText(state) {
+  return (deliveryMessages[state] || deliveryMessages.unconfirmed)[document.documentElement.lang === 'fr' ? 1 : 0];
+}
+
+function showFormMessage(form, state, type) {
   let messageElement =
     form.querySelector('.form-message') || document.getElementById('formMessage');
 
@@ -115,7 +146,8 @@ function showFormMessage(form, message, type) {
 
   const recovery = form.querySelector('#delivery-recovery');
   if (recovery) recovery.hidden = type !== 'error';
-  messageElement.textContent = message;
+  messageElement.dataset.state = state;
+  messageElement.textContent = deliveryText(state);
   messageElement.className = `form-message ${type}`;
   messageElement.style.display = 'block';
   messageElement.setAttribute('role', 'status');
@@ -131,7 +163,11 @@ function chooseLanguage(lang) {
   if (!LANGUAGE_CODES.includes(lang)) return;
   const url = new URL(location.href);
   url.searchParams.set('lang', lang);
-  history.replaceState(history.state, '', url);
+  try {
+    history.replaceState(history.state, '', url);
+  } catch {
+    // The chosen language can still be applied to this document.
+  }
   updateLanguageContent(lang);
 }
 
@@ -167,6 +203,24 @@ function setupLanguageControls(initialLanguage) {
   }
 }
 
+function setupSkipLink() {
+  const header = document.querySelector('body > .header');
+  const content = header?.nextElementSibling;
+  if (!content) return;
+  content.id ||= 'page-content';
+  content.tabIndex = -1;
+  const skip = document.createElement('a');
+  skip.className = 'skip-content';
+  skip.href = '#' + content.id;
+  header.before(skip);
+  if (!document.querySelector('.back-to-top')) {
+    const top = document.createElement('button');
+    top.type = 'button';
+    top.className = 'back-to-top';
+    document.body.append(top);
+  }
+}
+
 function setupNavigation() {
   const navbarToggle = document.querySelector('.navbar-toggle');
   const mobileNav = document.querySelector('.nav-menu') || document.querySelector('.navbar');
@@ -174,13 +228,21 @@ function setupNavigation() {
   const servicesToggle = document.querySelector('.services-toggle');
   const dropdown = servicesToggle?.closest('.dropdown');
 
+  dropdown?.classList.add('enhanced');
+  // Only the links need tab stops, even when the list scrolls.
+  dropdown?.querySelector('.dropdown-menu')?.setAttribute('tabindex', '-1');
+  const compact = window.matchMedia('(max-width: 1024px)');
+  function setServices(open) {
+    dropdown?.classList.toggle('active', open);
+    servicesToggle?.setAttribute('aria-expanded', String(open));
+  }
+
   function setMenu(open) {
     mobileNav.classList.toggle('active', open);
     navbarToggle.classList.toggle('active', open);
     navbarToggle.setAttribute('aria-expanded', String(open));
     if (!open) {
-      dropdown?.classList.remove('active');
-      servicesToggle?.setAttribute('aria-expanded', 'false');
+      setServices(false);
       mobileNav.scrollTop = 0;
     }
   }
@@ -188,29 +250,32 @@ function setupNavigation() {
   if (navbarToggle && mobileNav) {
     navbarToggle.addEventListener('click', () => setMenu(!mobileNav.classList.contains('active')));
     const closeOutside = event => {
+      if (!compact.matches && !dropdown?.contains(event.target)) setServices(false);
       if (mobileNav.classList.contains('active') && !mobileNav.contains(event.target)
         && !navbarToggle.contains(event.target)) setMenu(false);
     };
     document.addEventListener('focusin', closeOutside);
     document.addEventListener('click', closeOutside);
-    window.matchMedia('(max-width: 1024px)').addEventListener('change', () => setMenu(false));
+    compact.addEventListener('change', () => setMenu(false));
     window.addEventListener('pageshow', event => {
       if (event.persisted) setMenu(false);
     });
   }
 
-  servicesToggle?.addEventListener('click', () => {
-    const expanded = dropdown.classList.toggle('active');
-    servicesToggle.setAttribute('aria-expanded', String(expanded));
+  servicesToggle?.addEventListener('click', () => setServices(!dropdown.classList.contains('active')));
+  dropdown?.querySelector(':scope > a')?.addEventListener('pointerenter', event => {
+    if (!compact.matches && event.pointerType === 'mouse') setServices(true);
+  });
+  dropdown?.addEventListener('pointerleave', () => {
+    if (!compact.matches && !dropdown.contains(document.activeElement)) setServices(false);
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !mobileNav?.classList.contains('active')) return;
+    if (event.key !== 'Escape') return;
     if (dropdown?.classList.contains('active')) {
-      dropdown.classList.remove('active');
-      servicesToggle.setAttribute('aria-expanded', 'false');
-      servicesToggle.focus();
-    } else {
+      setServices(false);
+      if (dropdown.contains(document.activeElement) || compact.matches) servicesToggle.focus();
+    } else if (mobileNav?.classList.contains('active')) {
       setMenu(false);
       navbarToggle.focus();
     }
@@ -358,9 +423,14 @@ function setupEnquiryRecovery(form) {
   const manual = recovery.querySelector('.manual-copy');
   const status = recovery.querySelector('.copy-status');
   const field = manual.querySelector('textarea');
+  let revision = 0;
   recovery.querySelector('button').addEventListener('click', async () => {
+    const current = revision;
     const lines = ['subject', 'message', 'name', 'email', 'phone', 'company']
       .map(name => form.elements.namedItem(name).value.trim()).filter(Boolean);
+    const fr = document.documentElement.lang === 'fr';
+    const topic = getEnquiryContext().labels?.[fr ? 1 : 0];
+    if (topic && topic !== form.elements.subject.value.trim()) lines.unshift(topic);
     const timeline = form.elements.timeline;
     if (timeline?.value && !timeline.disabled) {
       const prefix = document.documentElement.lang === 'fr' ? 'Démarrage souhaité' : 'Preferred start';
@@ -369,8 +439,9 @@ function setupEnquiryRecovery(form) {
     const content = lines.join('\n\n');
     try {
       await navigator.clipboard.writeText(content);
-      status.textContent = document.documentElement.lang === 'fr' ? 'Demande copiée.' : 'Enquiry copied.';
+      if (current === revision) status.textContent = fr ? 'Demande copiée.' : 'Enquiry copied.';
     } catch {
+      if (current !== revision) return;
       manual.hidden = false;
       field.value = content;
       field.focus();
@@ -378,12 +449,75 @@ function setupEnquiryRecovery(form) {
     }
   });
   function clearCopy() {
+    revision++;
     manual.hidden = true;
     field.value = '';
     status.textContent = '';
   }
   form.addEventListener('input', clearCopy);
+  form.addEventListener('submit', clearCopy);
   form.addEventListener('reset', clearCopy);
+  document.addEventListener('language-updated', clearCopy);
+}
+
+function setupEnquiryValidation(form) {
+  const required = Array.from(form.querySelectorAll('[required]'));
+  function validate(field) {
+    const fr = document.documentElement.lang === 'fr';
+    let message = '';
+    if (field.type === 'checkbox' && !field.checked) {
+      message = fr ? 'Veuillez accepter la politique de confidentialité.' : 'Please accept the privacy policy.';
+    } else if (!field.value.trim()) {
+      message = fr ? 'Veuillez renseigner ce champ.' : 'Please complete this field.';
+    } else if (!field.validity.valid) {
+      message = fr ? 'Saisissez une adresse e-mail valide.' : 'Enter a valid email address.';
+    }
+    const error = document.getElementById(field.id + '-error');
+    error.textContent = message;
+    error.hidden = !message;
+    field.setAttribute('aria-invalid', String(Boolean(message)));
+    return !message;
+  }
+  for (const field of required) {
+    const error = document.createElement('p');
+    error.hidden = true;
+    error.id = field.id + '-error';
+    error.className = 'field-error';
+    field.closest('.form-group, .form-check').append(error);
+    field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '));
+    field.addEventListener('input', () => {
+      if (!error.hidden) validate(field);
+    });
+    document.addEventListener('language-updated', () => {
+      if (!error.hidden) validate(field);
+    });
+  }
+  // Keep native form validation for visitors without JavaScript.
+  form.noValidate = true;
+  return () => {
+    const invalid = required.filter(field => !validate(field));
+    invalid[0]?.focus();
+    return !invalid.length;
+  };
+}
+
+function setupEnquiryDraft(form) {
+  const fields = form.querySelectorAll('input:not([type=checkbox]), #message, select');
+  function warn(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  function update() {
+    const dirty = Array.from(fields).some(field =>
+      !field.disabled && field.value.trim() && field.value !== field.defaultValue);
+    if (dirty) window.addEventListener('beforeunload', warn);
+    else window.removeEventListener('beforeunload', warn);
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  document.addEventListener('language-updated', update);
+  form.addEventListener('reset', () => window.removeEventListener('beforeunload', warn));
+  window.addEventListener('pageshow', update);
 }
 
 function setupContactForm() {
@@ -396,19 +530,23 @@ function setupContactForm() {
   contactForm.querySelector('#enquiry-service')?.addEventListener('change', () => {
     updateEnquiryFields(document.documentElement.lang);
   });
-  contactForm.addEventListener('input', event => event.target.setCustomValidity?.(''));
+  setupEnquiryDraft(contactForm);
+  const validate = setupEnquiryValidation(contactForm);
+  const status = contactForm.querySelector('#formMessage');
+  document.addEventListener('language-updated', () => {
+    if (status.dataset.state) status.textContent = deliveryText(status.dataset.state);
+  });
+  contactForm.addEventListener('input', () => {
+    if (['sent', 'edited'].includes(status.dataset.state)) {
+      delete status.dataset.state;
+      status.textContent = '';
+      status.style.display = 'none';
+    }
+  });
   let sending = false;
   contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-
-    if (sending) return;
-    for (const field of contactForm.querySelectorAll('[required]')) {
-      if (field.type !== 'checkbox' && !field.value.trim()) {
-        field.setCustomValidity(document.documentElement.lang === 'fr'
-          ? 'Veuillez renseigner ce champ.' : 'Please complete this field.');
-      }
-    }
-    if (!contactForm.reportValidity()) return;
+    if (sending || !validate()) return;
 
     sending = true;
     const formData = new FormData(contactForm);
@@ -424,23 +562,10 @@ function setupContactForm() {
     const submitButtons = contactForm.querySelectorAll('button[type="submit"]');
     submitButtons.forEach(button => { button.disabled = true; });
     contactForm.setAttribute('aria-busy', 'true');
-    showFormMessage(contactForm, document.documentElement.lang === 'fr'
-      ? 'Envoi en cours…' : 'Sending…', 'pending');
+    showFormMessage(contactForm, 'pending', 'pending');
 
     function fail(reason) {
-      const fr = document.documentElement.lang === 'fr';
-      const messages = {
-        rejected: fr
-          ? 'Envoi refusé. Vérifiez vos coordonnées ou envoyez votre demande par courriel.'
-          : 'Submission declined. Check your details or send your enquiry by email.',
-        busy: fr
-          ? 'Trop de tentatives. Veuillez réessayer plus tard ou nous écrire par courriel.'
-          : 'Too many attempts. Please try again later or send your enquiry by email.',
-      };
-      const fallback = fr
-        ? 'Envoi non confirmé. Votre texte est conservé. Vous pouvez réessayer ou nous écrire par courriel.'
-        : 'Delivery is unconfirmed. Your text is still here. You can retry or contact us by email.';
-      showFormMessage(contactForm, messages[reason] || fallback, 'error');
+      showFormMessage(contactForm, reason, 'error');
       contactForm.dispatchEvent(new CustomEvent('enquiry-failed', {
         bubbles: true,
         detail: { reason, language },
@@ -467,22 +592,12 @@ function setupContactForm() {
       // A proxy or challenge can return HTML with a 200 status. Keep the
       // enquiry until the submission endpoint confirms it in JSON.
       const data = await response.json();
-      const confirmed = data?.ok === true || (typeof data?.next === 'string' && data.next.length > 0);
+      const confirmed = data?.ok === true || (typeof data?.next === 'string' && data.next.trim().length > 0);
       if (!confirmed || data.ok === false || data.error || data.errors?.length) {
         fail('unconfirmed');
         return;
       }
-      showFormMessage(
-        contactForm,
-        editedDuringSend
-          ? (document.documentElement.lang === 'fr'
-            ? 'Message envoyé. Vos modifications ultérieures sont conservées ci-dessous et restent à envoyer.'
-            : 'Message sent. Your later edits are still in the form and have not been sent.')
-          : (document.documentElement.lang === 'fr'
-            ? 'Merci pour votre message. Nous reviendrons vers vous sous peu.'
-            : 'Thank you for your message. We will get back to you shortly.'),
-        'success'
-      );
+      showFormMessage(contactForm, editedDuringSend ? 'edited' : 'sent', 'success');
       if (!editedDuringSend) {
         contactForm.reset();
         updateEnquiryFields(document.documentElement.lang);
@@ -530,7 +645,8 @@ function setupBackToTopButton() {
 
   backToTopButton.addEventListener('click', (event) => {
     event.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.header .logo')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   });
 
   return updateBackToTopButton;
@@ -653,7 +769,19 @@ function setupBlogFilters() {
 
   const reset = document.querySelector('#archive-reset');
   const count = document.querySelector('#archive-count');
-  let category = 'all';
+  // Restore the archive on Back without putting search text in URLs or analytics.
+  const saved = history.state?.archive;
+  let category = Array.from(filterButtons).some(button => button.dataset.filter === saved?.category)
+    ? saved.category : 'all';
+  if (typeof saved?.query === 'string') search.value = saved.query;
+  function saveFilters() {
+    try {
+      history.replaceState({ ...history.state, archive: { category, query: search.value } }, '');
+    } catch {
+      // Filtering still works when the browser restricts history updates.
+    }
+    filterArchive();
+  }
   const normalise = value => value.toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const index = Array.from(blogCards, card => ({
@@ -685,13 +813,14 @@ function setupBlogFilters() {
 
   filterButtons.forEach(button => button.addEventListener('click', () => {
     category = button.dataset.filter;
-    filterArchive();
+    saveFilters();
   }));
-  search.addEventListener('input', filterArchive);
+  search.addEventListener('input', saveFilters);
+  window.addEventListener('pageshow', filterArchive);
   reset.addEventListener('click', () => {
     search.value = '';
     category = 'all';
-    filterArchive();
+    saveFilters();
     search.focus();
   });
   new MutationObserver(filterArchive).observe(document.documentElement, {
@@ -703,6 +832,7 @@ function setupBlogFilters() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  setupSkipLink();
   const initialLanguage = getSavedLanguage();
   setupLanguageControls(initialLanguage);
   updateLanguageContent(initialLanguage);

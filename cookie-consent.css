@@ -22,6 +22,15 @@
     display: block;
 }
 
+/* Leave the last links reachable before a visitor has made a choice. */
+@media screen {
+    html:has(.cookie-consent.show) { scroll-padding-bottom: var(--consent-space); }
+    body:has(.cookie-consent.show) { padding-bottom: var(--consent-space); }
+}
+@media (max-width: 1024px) {
+    body:has(.navbar.active) .cookie-consent.show { display: none; }
+}
+
 .cookie-consent-content,
 .cookie-content {
     display: flex;

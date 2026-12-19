@@ -13,8 +13,15 @@
   let gtmLoaded = false;
 
   function getCookie(name) {
-    const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
-    return match ? match[2] : null;
+    let cookies;
+    try {
+      cookies = document.cookie;
+    } catch {
+      return null;
+    }
+    const prefix = name + '=';
+    const entry = cookies.split(';').map(part => part.trim()).find(part => part.startsWith(prefix));
+    return entry ? entry.slice(prefix.length) : null;
   }
 
   function setCookie(name, value, days) {
@@ -22,8 +29,13 @@
     date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
 
     const secureFlag = window.location.protocol === 'https:' ? ';Secure' : '';
-    document.cookie =
-      `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};path=/;SameSite=Lax${secureFlag}`;
+    try {
+      document.cookie =
+        `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};path=/;SameSite=Lax${secureFlag}`;
+      return getCookie(name) === value;
+    } catch {
+      return false;
+    }
   }
 
   function getStoredConsent() {
@@ -144,16 +156,17 @@
 
   const preferences = () => document.getElementById('manage-cookies');
   let openedFromSettings = false;
+  let choiceMade = false;
 
   function finishChoice() {
+    choiceMade = true;
     hideBanner();
     if (openedFromSettings) preferences()?.focus();
     openedFromSettings = false;
   }
 
   function acceptCookies() {
-    setCookie(COOKIE_NAME, 'accepted', COOKIE_EXPIRY_DAYS);
-    loadTagManager();
+    if (setCookie(COOKIE_NAME, 'accepted', COOKIE_EXPIRY_DAYS)) loadTagManager();
     finishChoice();
   }
 
@@ -177,7 +190,16 @@
   }
 
   function init() {
-    ensureBanner();
+    const banner = ensureBanner();
+    if ('ResizeObserver' in window) {
+      // The banner wraps differently on small screens and in French.
+      new ResizeObserver(() => {
+        const height = banner.offsetHeight;
+        const inset = parseFloat(getComputedStyle(banner).bottom) || 0;
+        document.documentElement.style.setProperty('--consent-space',
+          height ? (height + inset + 12) + 'px' : '0px');
+      }).observe(banner);
+    }
     updateBannerCopy();
     bindEvents();
     preferences()?.addEventListener('click', () => {
@@ -257,7 +279,7 @@
     }
 
     window.setTimeout(() => {
-      if (!getStoredConsent() && !openedFromSettings) showBanner();
+      if (!choiceMade && !getStoredConsent() && !openedFromSettings) showBanner();
     }, 300);
   }
 

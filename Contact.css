@@ -336,14 +336,16 @@ html[lang="fr"] .form-label[data-lang-fr] {
     outline: none;
 }
 
-.form-control.error {
-    border-color: #dc3545;
-    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+.contact-form .form-control[aria-invalid=true] { border-color: #a12020; }
+.contact-form .field-error {
+    color: #9f1239;
+    font-size: .95rem;
+    font-weight: 500;
+    margin: .4rem 0 0;
 }
-
-.form-check-input.error {
-    outline: 2px solid #dc3545;
-}
+.contact-form .form-check { display: grid; grid-template-columns: auto 1fr; }
+.form-check .field-error { grid-column: 2; }
+.form-message.pending { background: #eff6ff; color: #172f60; }
 
 .btn-submit:disabled {
     opacity: 0.7;

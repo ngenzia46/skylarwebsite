@@ -13,6 +13,7 @@ from test_buyer_journey import exercise_buyers
 from test_buying_guides import exercise_buying_guides
 from test_consultation import exercise_consultation
 from test_project_tools import exercise_project_tools
+from test_production import exercise_production
 
 
 def exercise(browser, origin):
@@ -98,7 +99,8 @@ if __name__ == "__main__":
             exercise_buyers(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_buying_guides(browser, f"http://127.0.0.1:{server.server_port}")
             exercise_project_tools(browser, f"http://127.0.0.1:{server.server_port}")
-            print("Enquiry, consultation, buyer journey, guide and project tool checks passed")
+            exercise_production(browser, f"http://127.0.0.1:{server.server_port}")
+            print("All six site journey suites passed")
         finally:
             browser.close()
             server.shutdown()
