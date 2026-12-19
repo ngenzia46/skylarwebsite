@@ -229,6 +229,8 @@ function setupNavigation() {
   const dropdown = servicesToggle?.closest('.dropdown');
 
   dropdown?.classList.add('enhanced');
+  // Only the links need tab stops, even when the list scrolls.
+  dropdown?.querySelector('.dropdown-menu')?.setAttribute('tabindex', '-1');
   const compact = window.matchMedia('(max-width: 1024px)');
   function setServices(open) {
     dropdown?.classList.toggle('active', open);

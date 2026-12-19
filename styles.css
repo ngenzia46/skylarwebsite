@@ -414,6 +414,9 @@ li {
   background-color: rgba(255, 255, 255, 0.95);
 }
 
+/* Closed links must leave the tab order immediately. Avoid transitioning
+   inherited visibility while the first link is becoming focusable. */
+.dropdown.enhanced:not(.active) .dropdown-menu { display: none; }
 .dropdown.active .dropdown-menu,
 .dropdown:not(.enhanced):is(:hover, :focus-within) .dropdown-menu {
   opacity: 1;
@@ -431,7 +434,7 @@ li {
   padding: var(--space-sm) var(--space-lg);
   color: var(--gray-800);
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: color .2s ease, padding-left .2s ease;
   position: relative;
   border-bottom: 1px solid var(--gray-100);
   transform: translateX(0);
