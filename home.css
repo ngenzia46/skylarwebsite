@@ -204,7 +204,7 @@ html[lang=fr] .home-hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.18rem); }
   html[lang=fr] .home-hero h1 { font-size: clamp(1.86rem, 9.4vw, 3.15rem); }
   .home-hero .hero-subtitle { font-size: 1rem; max-width: 100%; margin-bottom: 1.25rem; }
   .hero-cta { gap: .7rem; }
-  .hero-image { position: relative; width: 100%; height: clamp(14rem, 60vw, 21rem); margin-top: -.25rem; }
+  .hero-image { position: relative; width: 100%; height: clamp(14rem, 60vw, 21rem); margin-top: .5rem; }
   .hero-image img { object-position: 82% 17%; }
   .hero-image::after { background: linear-gradient(var(--ink), transparent 35%); }
   .client-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem 1.35rem; }
@@ -218,8 +218,14 @@ html[lang=fr] .home-hero h1 { font-size: clamp(2.4rem, 4.5vw, 4.18rem); }
   .director figcaption span::before { content: ""; display: block; }
   .director img { width: 5rem; border-radius: 50%; }
 }
-@media (max-width: 420px) {
-  .hero-cta .btn { padding-inline: .8rem; font-size: .88rem; }
+@media (min-width: 360px) and (max-width: 460px) {
+  .hero-cta .btn { padding-inline: .7rem; font-size: .875rem; }
+  .hero-cta .btn-outline {
+    padding-inline: .25rem;
+    border-color: transparent;
+    text-decoration: underline;
+    text-underline-offset: .3em;
+  }
 }
 @media (max-width: 359px) {
   .hero-cta .btn { width: 100%; }

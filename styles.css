@@ -384,7 +384,13 @@ li {
 .navbar > li > a { font-size: .965rem; font-weight: 550; }
 .header .navbar a[aria-current="page"]::after { width: 70%; }
 .navbar .dropdown-menu { list-style: none; }
-@media (min-width: 1150px) {
+@media (min-width: 1025px) and (max-width: 1199px) {
+  .header .logo { font-size: 1.25rem; flex-shrink: 0; }
+  .header .container { padding-inline: 2rem; }
+  .header .navbar > li { margin-inline: .35rem; }
+  .header .language-switcher { margin-left: .5rem; }
+}
+@media (min-width: 1200px) {
   .navbar > li { margin-inline: .8rem; }
 }
 
@@ -886,7 +892,8 @@ html[lang=en] a.btn[data-lang-en], html[lang=fr] a.btn[data-lang-fr] { display: 
 .section-title {
   text-align: center;
   margin-bottom: var(--space-xxl);
-  font-size: 2.5rem;
+  font-size: clamp(1.7rem, 5vw, 2.5rem);
+  overflow-wrap: anywhere;
   color: var(--ink);
   position: relative;
 }

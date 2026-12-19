@@ -179,7 +179,7 @@ html[lang="fr"] .social-links h3[data-lang-fr] {
 
 .contact-grid > *, .method-details { min-width: 0; overflow-wrap: anywhere; }
 .contact-grid a { color: #254c96; text-decoration: underline; text-underline-offset: .15em; }
-.contact-grid .social-icons a { text-decoration: none; }
+.contact-grid .social-icons a { text-decoration: none; color: white; background: var(--secondary-blue); }
 .contact-form .form-group { display: block; }
 .contact-form .form-group[hidden] { display: none; }
 .contact-form .form-control { min-width: 0; max-width: 100%; padding: .8rem; border: 1px solid #8794a8; }
@@ -343,6 +343,8 @@ html[lang="fr"] .form-check-label[data-lang-fr] {
 
 .faq-question {
     padding: 1.25rem;
+    gap: .75rem;
+    overflow-wrap: anywhere;
     background-color: var(--white-color);
     cursor: pointer;
     display: flex;
