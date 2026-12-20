@@ -1,8 +1,54 @@
 """Exercise archived advice, service discovery and attributed project enquiries."""
 
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
+
+
+def exercise_linkedin(page, origin):
+    company = "https://www.linkedin.com/company/skylar-solutions-srl/home/"
+    articles = sorted(Path(__file__).resolve().parents[1].glob("blog-*.html"))
+    events = "(window.dataLayer || []).filter(e => e.event === 'linkedin_click')"
+    # Exercise the real click handler without opening LinkedIn.
+    click = """a => {
+        a.addEventListener('click', e => e.preventDefault(), { once: true });
+        a.click();
+    }"""
+    for lang, width in (("en", 1366), ("fr", 360)):
+        page.set_viewport_size({"width": width, "height": 844})
+        for path in ["index.html", "blog.html", *(a.name for a in articles)]:
+            page.goto(f"{origin}/{path}?lang={lang}&private=omit#fragment")
+            follow = page.locator(".linkedin-follow")
+            expect(follow).to_have_attribute("href", company)
+            expect(follow.locator(f"[data-lang-{lang}]")).to_be_visible()
+            for link in page.locator(".linkedin-follow:visible, .linkedin-share:visible").all():
+                box = link.bounding_box()
+                assert box["height"] >= 44 and 0 <= box["x"] <= width - box["width"] + 1, (path, box)
+            if not path.startswith("blog-"):
+                continue
+            share = page.locator(".linkedin-share:visible")
+            expect(share).to_have_text("Share on LinkedIn" if lang == "en" else "Partager sur LinkedIn")
+            url = urlsplit(share.get_attribute("href"))
+            assert (url.scheme, url.netloc, url.path) == ("https", "www.linkedin.com", "/sharing/share-offsite/")
+            target = urlsplit(parse_qs(url.query)["url"][0])
+            assert target._replace(query="").geturl() == f"https://www.skylar-solutions.com/{path}"
+            assert parse_qs(target.query) == {
+                "lang": [lang], "utm_source": ["linkedin"], "utm_medium": ["social"],
+                "utm_campaign": ["article_share"], "utm_content": [path[5:-5]],
+            }
+            share.evaluate(click)
+            follow.evaluate(click)
+            assert page.evaluate(events) == [
+                {"event": "linkedin_click", "linkedin_action": action, "language": lang}
+                for action in ("share", "follow")
+            ]
+    page.context.add_cookies([dict(name="skylar_cookie_consent", value="declined", url=origin)])
+    page.reload()
+    page.locator(".linkedin-share:visible").evaluate(click)
+    page.locator(".linkedin-follow").evaluate(click)
+    assert not page.evaluate(events)
+    print(f"LinkedIn checks passed for {len(articles)} articles in both languages and both consent states")
 
 
 def exercise_buyers(browser, origin):
@@ -67,5 +113,6 @@ def exercise_buyers(browser, origin):
         page.goto(origin + "/contact.html?lang=unsupported&topic=unknown&edition=private-text")
         expect(page.locator("#subject")).to_have_value("")
         expect(page.locator("html")).to_have_attribute("lang", "en")
+        exercise_linkedin(page, origin)
     finally:
         context.close()
