@@ -186,6 +186,17 @@ def exercise_production(browser, origin):
         page.locator("#message").fill("Another enquiry")
         expect(status).to_be_hidden()
         assert page.evaluate(guard)
+        # Both registered apps need the notice to work without scripts or consent.
+        with browser.new_page(java_script_enabled=False, viewport={"width": 360, "height": 800}) as notice:
+            notice.goto(origin + "/linkedin-apps.html")
+            expect(notice.locator("h1")).to_contain_text("Skylar Author")
+            expect(notice.locator("h1")).to_contain_text("Skylar Editorial")
+            expect(notice.locator("script")).to_have_count(0)
+            for language in ("fr", "en"):
+                notice.locator(f'nav a[href="#{language}"]').click()
+                expect(notice.locator(f"#{language} h2")).to_be_in_viewport()
+                expect(notice.locator(f'#{language} a[href="mailto:privacy@skylar-solutions.com"]')).to_be_visible()
+            assert notice.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
     finally:
         context.close()
