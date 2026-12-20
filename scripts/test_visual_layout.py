@@ -85,7 +85,19 @@ def exercise_layout(browser, origin):
             for width in [320, 390, 760, 768, 1024, 1025, 1440]:
                 for lang in ["fr", "en"]:
                     check_layout(path, width, lang)
+        # Check the cards and decode any badges, including lazy-loaded images.
+        for width in [390, 1440]:
+            page.set_viewport_size({"width": width, "height": 844})
+            for lang in ["fr", "en"]:
+                page.goto(f"{origin}/about.html?lang={lang}")
+                cards = page.locator(".certification-card:visible")
+                assert cards.count() == 5, (width, lang, cards.count())
+                assert cards.locator(f"p [lang={lang}]:visible").count() == 5, (width, lang)
+                for badge in cards.locator("img").all():
+                    badge.scroll_into_view_if_needed()
+                    assert badge.is_visible(), badge.get_attribute("src")
+                    badge.evaluate("img => img.decode()")
         assert not failures, failures
-        print("70 bilingual layout checks passed")
+        print("70 bilingual layout checks and 4 certification checks passed")
     finally:
         context.close()
