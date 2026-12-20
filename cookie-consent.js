@@ -225,6 +225,17 @@
       if (getStoredConsent() !== 'accepted' || !gtmLoaded) return;
       const link = event.target.closest?.('a[href]');
       if (!link) return;
+      // These are outbound clicks. Following and publishing happen on LinkedIn.
+      if (link.origin === 'https://www.linkedin.com') {
+        const share = link.pathname === '/sharing/share-offsite/';
+        if (share || link.pathname.startsWith('/company/')) {
+          window.dataLayer.push({
+            event: 'linkedin_click',
+            linkedin_action: share ? 'share' : link.classList.contains('linkedin-follow') ? 'follow' : 'company',
+            language: document.documentElement.lang,
+          });
+        }
+      }
       if (guides.has(link.dataset.guide)) {
         window.dataLayer.push({
           event: 'planning_guide_open', guide: link.dataset.guide, language: document.documentElement.lang,
