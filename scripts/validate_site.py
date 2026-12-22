@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_PAGES = [
@@ -35,6 +38,39 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
 
 
+def check_stylesheet_versions(refresh: bool) -> list[str]:
+    """Keep local CSS links and their preloads on the same content-specific URL."""
+    issues = []
+    links = re.compile(r"""(\bhref=["'])([^"']+\.css)(?:\?v=[a-f0-9]+)?(?=["'])""")
+
+    for page in ROOT.rglob("*.html"):
+        if ".git" in page.parts:
+            continue
+
+        def version(match: re.Match) -> str:
+            prefix, href = match.groups()
+            url = urlsplit(href)
+            if url.scheme or url.netloc:
+                return match.group()
+            base = ROOT if href.startswith("/") else page.parent
+            css = (base / unquote(href).lstrip("/")).resolve()
+            if ROOT not in css.parents or not css.is_file():
+                issues.append(f"{page.relative_to(ROOT)} -> missing local stylesheet {href}")
+                return match.group()
+            digest = hashlib.sha256(css.read_bytes()).hexdigest()[:12]
+            return f"{prefix}{href}?v={digest}"
+
+        original = read_text(page)
+        updated = links.sub(version, original)
+        if updated != original:
+            if refresh:
+                page.write_text(updated, encoding="utf-8")
+            else:
+                issues.append(f"{page.relative_to(ROOT)} -> stale CSS URL. "
+                              "Run python3 scripts/validate_site.py --refresh-css")
+    return issues
+
+
 def check_internal_links() -> list[str]:
     issues: list[str] = []
 
@@ -46,14 +82,21 @@ def check_internal_links() -> list[str]:
 
         for match in re.finditer(r"""(?:href|src)=['"]([^'"]+)['"]""", text):
             target = match.group(1)
-            if target.startswith(("http://", "https://", "mailto:", "tel:", "javascript:", "#", "data:")):
+            if target.startswith(("http://", "https://", "mailto:", "tel:", "javascript:", "data:")):
                 continue
 
-            asset = target.split("#", 1)[0].split("?", 1)[0]
+            url = urlsplit(target)
+            asset = unquote(url.path)
             base = ROOT if asset.startswith("/") else path.parent
-            resolved = (base / asset.lstrip("/")).resolve()
+            resolved = (base / asset.lstrip("/")).resolve() if asset else path
+            if resolved.is_dir():
+                resolved = resolved / "index.html"
             if not resolved.exists():
                 issues.append(f"{path.relative_to(ROOT)} -> missing asset/link target: {target}")
+            elif url.fragment and resolved.suffix == ".html":
+                identifiers = re.findall(r"""\sid=["']([^"']+)["']""", read_text(resolved))
+                if unquote(url.fragment) not in identifiers:
+                    issues.append(f"{path.relative_to(ROOT)} -> missing anchor: {target}")
 
     return issues
 
@@ -186,7 +229,11 @@ def check_images() -> list[str]:
 
 
 def main() -> int:
-    issues = []
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh-css", action="store_true",
+                        help="Update local stylesheet and preload URLs before validating")
+    args = parser.parse_args()
+    issues = check_stylesheet_versions(args.refresh_css)
     issues.extend(check_internal_links())
     issues.extend(check_public_pages())
     issues.extend(check_redirect_page())

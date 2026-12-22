@@ -403,6 +403,22 @@
 }
 #estimate-result dl { margin: 0; }
 #estimate-result dd { margin: .3rem 0 0; font-weight: 700; }
+.estimate-copy {
+    margin: .75rem .75rem .5rem 0;
+    padding: .7rem 1rem;
+    background: #233f7a;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    border-radius: .45rem;
+    cursor: pointer;
+}
+.estimate-copy:is(:hover, :focus-visible) { background: #14284d; }
+.estimate-summary { width: 100%; padding: .75rem; font: inherit; }
+@media print {
+    .estimate-copy, .estimate-copy + [role=status], .estimate-summary { display: none; }
+}
 
 .guide-print {
     font: inherit;
@@ -423,4 +439,22 @@
     .buyer-guide .article-body h2 { break-after: avoid; font-size: 14pt; margin: 1em 0 .25em; }
     .buyer-guide .article-body p { font-size: 10pt; line-height: 1.4; margin-bottom: .6em; }
     .estimate-fields, #estimate-result { break-inside: avoid; }
+}
+
+.estimate-fields label, #estimate-result dl > div { min-width: 0; overflow-wrap: anywhere; }
+.estimate-error { color: #9f1239; font-size: .9rem; line-height: 1.4; }
+.estimate-fields input[aria-invalid="true"] { border: 2px solid #a12020; }
+.estimate-reset {
+    padding: .65rem 0;
+    color: #233f7a;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+@media print {
+    .estimate-reset { display: none; }
+    .estimate-fields { grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+    .estimate-fields input { padding: .25rem; }
 }

@@ -74,10 +74,14 @@ function updateLanguageControls(lang) {
 
 function updateLanguageContent(lang) {
   document.documentElement.setAttribute('lang', lang);
+  let saved = false;
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+    saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) === lang;
   } catch {
-    // Preserve the language on internal page links when browser storage is unavailable.
+    // Some browsers throw on access, others silently discard the write.
+  }
+  if (!saved) {
     document.querySelectorAll('a[href]').forEach(link => {
       const raw = link.getAttribute('href');
       if (raw.startsWith('#') || link.hasAttribute('download')) return;
@@ -101,9 +105,36 @@ function updateLanguageContent(lang) {
   setLanguageVisibility(lang);
   updateLanguageControls(lang);
   updateEnquiryFields(lang);
+  const skip = document.querySelector('.skip-content');
+  if (skip) skip.textContent = lang === 'fr' ? 'Aller au contenu' : 'Skip to content';
+  document.querySelector('.back-to-top')?.setAttribute('aria-label',
+    lang === 'fr' ? 'Retour en haut' : 'Back to top');
+  document.dispatchEvent(new Event('language-updated'));
 }
 
-function showFormMessage(form, message, type) {
+const deliveryMessages = {
+  pending: ['Sending…', 'Envoi en cours…'],
+  rejected: ['Submission declined. Check your details or send your enquiry by email.',
+    'Envoi refusé. Vérifiez vos coordonnées ou envoyez votre demande par courriel.'],
+  busy: ['Too many attempts. Please try again later or send your enquiry by email.',
+    'Trop de tentatives. Veuillez réessayer plus tard ou nous écrire par courriel.'],
+  network: ['Delivery is unconfirmed. Check your connection and retry, or copy your enquiry for email.',
+    'Envoi non confirmé. Vérifiez votre connexion et réessayez, ou copiez votre demande pour l’envoyer par courriel.'],
+  timeout: ['Delivery is unconfirmed. The service took too long to respond. Your text is still here.',
+    'Envoi non confirmé. Le service a mis trop de temps à répondre. Votre texte est conservé.'],
+  unconfirmed: ['Delivery is unconfirmed. Your text is still here. You can retry or contact us by email.',
+    'Envoi non confirmé. Votre texte est conservé. Vous pouvez réessayer ou nous écrire par courriel.'],
+  sent: ['Thank you for your message. We will get back to you shortly.',
+    'Merci pour votre message. Nous reviendrons vers vous sous peu.'],
+  edited: ['Message sent. Your later edits are still in the form and have not been sent.',
+    'Message envoyé. Vos modifications ultérieures sont conservées dans le formulaire et restent à envoyer.'],
+};
+
+function deliveryText(state) {
+  return (deliveryMessages[state] || deliveryMessages.unconfirmed)[document.documentElement.lang === 'fr' ? 1 : 0];
+}
+
+function showFormMessage(form, state, type) {
   let messageElement =
     form.querySelector('.form-message') || document.getElementById('formMessage');
 
@@ -115,19 +146,28 @@ function showFormMessage(form, message, type) {
 
   const recovery = form.querySelector('#delivery-recovery');
   if (recovery) recovery.hidden = type !== 'error';
-  messageElement.textContent = message;
+  messageElement.dataset.state = state;
+  messageElement.textContent = deliveryText(state);
   messageElement.className = `form-message ${type}`;
   messageElement.style.display = 'block';
   messageElement.setAttribute('role', 'status');
   messageElement.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
-
+  if (type !== 'pending' && (document.activeElement === document.body ||
+      document.activeElement.matches('button[type="submit"]'))) {
+    messageElement.focus({ preventScroll: true });
+    messageElement.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function chooseLanguage(lang) {
   if (!LANGUAGE_CODES.includes(lang)) return;
   const url = new URL(location.href);
   url.searchParams.set('lang', lang);
-  history.replaceState(history.state, '', url);
+  try {
+    history.replaceState(history.state, '', url);
+  } catch {
+    // The chosen language can still be applied to this document.
+  }
   updateLanguageContent(lang);
 }
 
@@ -163,6 +203,24 @@ function setupLanguageControls(initialLanguage) {
   }
 }
 
+function setupSkipLink() {
+  const header = document.querySelector('body > .header');
+  const content = header?.nextElementSibling;
+  if (!content) return;
+  content.id ||= 'page-content';
+  content.tabIndex = -1;
+  const skip = document.createElement('a');
+  skip.className = 'skip-content';
+  skip.href = '#' + content.id;
+  header.before(skip);
+  if (!document.querySelector('.back-to-top')) {
+    const top = document.createElement('button');
+    top.type = 'button';
+    top.className = 'back-to-top';
+    document.body.append(top);
+  }
+}
+
 function setupNavigation() {
   const navbarToggle = document.querySelector('.navbar-toggle');
   const mobileNav = document.querySelector('.nav-menu') || document.querySelector('.navbar');
@@ -170,31 +228,55 @@ function setupNavigation() {
   const servicesToggle = document.querySelector('.services-toggle');
   const dropdown = servicesToggle?.closest('.dropdown');
 
+  dropdown?.classList.add('enhanced');
+  // Only the links need tab stops, even when the list scrolls.
+  dropdown?.querySelector('.dropdown-menu')?.setAttribute('tabindex', '-1');
+  const compact = window.matchMedia('(max-width: 1024px)');
+  function setServices(open) {
+    dropdown?.classList.toggle('active', open);
+    servicesToggle?.setAttribute('aria-expanded', String(open));
+  }
+
+  function setMenu(open) {
+    mobileNav.classList.toggle('active', open);
+    navbarToggle.classList.toggle('active', open);
+    navbarToggle.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      setServices(false);
+      mobileNav.scrollTop = 0;
+    }
+  }
+
   if (navbarToggle && mobileNav) {
-    navbarToggle.addEventListener('click', () => {
-      const open = mobileNav.classList.toggle('active');
-      navbarToggle.classList.toggle('active', open);
-      navbarToggle.setAttribute('aria-expanded', String(open));
-      if (!open) {
-        dropdown?.classList.remove('active');
-        servicesToggle?.setAttribute('aria-expanded', 'false');
-      }
+    navbarToggle.addEventListener('click', () => setMenu(!mobileNav.classList.contains('active')));
+    const closeOutside = event => {
+      if (!compact.matches && !dropdown?.contains(event.target)) setServices(false);
+      if (mobileNav.classList.contains('active') && !mobileNav.contains(event.target)
+        && !navbarToggle.contains(event.target)) setMenu(false);
+    };
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('click', closeOutside);
+    compact.addEventListener('change', () => setMenu(false));
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) setMenu(false);
     });
   }
 
-  servicesToggle?.addEventListener('click', () => {
-    const expanded = dropdown.classList.toggle('active');
-    servicesToggle.setAttribute('aria-expanded', String(expanded));
+  servicesToggle?.addEventListener('click', () => setServices(!dropdown.classList.contains('active')));
+  dropdown?.querySelector(':scope > a')?.addEventListener('pointerenter', event => {
+    if (!compact.matches && event.pointerType === 'mouse') setServices(true);
+  });
+  dropdown?.addEventListener('pointerleave', () => {
+    if (!compact.matches && !dropdown.contains(document.activeElement)) setServices(false);
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !mobileNav?.classList.contains('active')) return;
+    if (event.key !== 'Escape') return;
     if (dropdown?.classList.contains('active')) {
-      dropdown.classList.remove('active');
-      servicesToggle.setAttribute('aria-expanded', 'false');
-      servicesToggle.focus();
-    } else {
-      navbarToggle.click();
+      setServices(false);
+      if (dropdown.contains(document.activeElement) || compact.matches) servicesToggle.focus();
+    } else if (mobileNav?.classList.contains('active')) {
+      setMenu(false);
       navbarToggle.focus();
     }
   });
@@ -218,6 +300,8 @@ function setupNavigation() {
     const isCurrent = linkPath === currentPath || isIndex;
 
     link.classList.toggle('active', isCurrent);
+    if (isCurrent) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
 }
 
@@ -277,6 +361,20 @@ const projectQuestions = new Map([
   ['support', ['Which applications need support and during which hours?', 'Quelles applications nécessitent une assistance et sur quelles plages horaires ?']],
 ]);
 
+const guideQuestions = new Map([
+  ['ai-consultation', ['What task are you testing and which pilot assumption would you like to check?', 'Quelle tâche testez-vous et quelle hypothèse du pilote souhaitez-vous vérifier ?']],
+  ['microsoft365-migration', ['How many people are moving and which tools are you replacing?', 'Combien de personnes sont concernées et quels outils souhaitez-vous remplacer ?']],
+  ['odoo-implementation', ['Which business process would you move to Odoo first?', 'Quel processus métier souhaitez-vous transférer en premier vers Odoo ?']],
+  ['insight-updates', ['Which topics or markets would you like to hear about?', 'Quels sujets ou marchés souhaitez-vous suivre ?']],
+]);
+
+const projectTiming = new Map([
+  ['', ['To be decided', 'À définir']],
+  ['within-1-month', ['Within a month', 'Dans le mois']],
+  ['1-3-months', ['In 1 to 3 months', 'Dans 1 à 3 mois']],
+  ['later', ['In more than 3 months', 'Dans plus de 3 mois']],
+]);
+
 function updateEnquiryFields(lang) {
   const form = document.getElementById('contactForm');
   if (!form) return;
@@ -297,6 +395,15 @@ function updateEnquiryFields(lang) {
     }
     select.closest('.form-group').hidden = !offerChoice;
   }
+  const timeline = form.querySelector('#timeline');
+  if (timeline) {
+    const current = timeline.value;
+    timeline.replaceChildren(...Array.from(projectTiming, ([value, names]) => new Option(names[index], value)));
+    timeline.value = current;
+    timeline.closest('.form-group').hidden = !projectQuestions.has(topic)
+      && !['general', 'consultation', 'ai-consultation', 'microsoft365-migration', 'odoo-implementation'].includes(topic);
+    timeline.disabled = timeline.closest('.form-group').hidden;
+  }
   const subject = form.elements.subject;
   const suggested = labels?.[index] || '';
   if (subject.value === subject.defaultValue) subject.value = suggested;
@@ -305,7 +412,8 @@ function updateEnquiryFields(lang) {
   const hint = document.getElementById('message-hint')?.querySelector(`[data-lang-${lang}]`);
   if (hint) {
     hint.dataset.original ??= hint.textContent;
-    hint.textContent = projectQuestions.get(topic)?.[index] || hint.dataset.original;
+    const questions = projectQuestions.get(topic) || guideQuestions.get(topic);
+    hint.textContent = questions?.[index] || hint.dataset.original;
   }
 }
 
@@ -315,13 +423,25 @@ function setupEnquiryRecovery(form) {
   const manual = recovery.querySelector('.manual-copy');
   const status = recovery.querySelector('.copy-status');
   const field = manual.querySelector('textarea');
+  let revision = 0;
   recovery.querySelector('button').addEventListener('click', async () => {
-    const content = ['subject', 'message', 'name', 'email', 'phone', 'company']
-      .map(name => form.elements.namedItem(name).value.trim()).filter(Boolean).join('\n\n');
+    const current = revision;
+    const lines = ['subject', 'message', 'name', 'email', 'phone', 'company']
+      .map(name => form.elements.namedItem(name).value.trim()).filter(Boolean);
+    const fr = document.documentElement.lang === 'fr';
+    const topic = getEnquiryContext().labels?.[fr ? 1 : 0];
+    if (topic && topic !== form.elements.subject.value.trim()) lines.unshift(topic);
+    const timeline = form.elements.timeline;
+    if (timeline?.value && !timeline.disabled) {
+      const prefix = document.documentElement.lang === 'fr' ? 'Démarrage souhaité' : 'Preferred start';
+      lines.push(prefix + ' — ' + timeline.selectedOptions[0].text);
+    }
+    const content = lines.join('\n\n');
     try {
       await navigator.clipboard.writeText(content);
-      status.textContent = document.documentElement.lang === 'fr' ? 'Demande copiée.' : 'Enquiry copied.';
+      if (current === revision) status.textContent = fr ? 'Demande copiée.' : 'Enquiry copied.';
     } catch {
+      if (current !== revision) return;
       manual.hidden = false;
       field.value = content;
       field.focus();
@@ -329,12 +449,75 @@ function setupEnquiryRecovery(form) {
     }
   });
   function clearCopy() {
+    revision++;
     manual.hidden = true;
     field.value = '';
     status.textContent = '';
   }
   form.addEventListener('input', clearCopy);
+  form.addEventListener('submit', clearCopy);
   form.addEventListener('reset', clearCopy);
+  document.addEventListener('language-updated', clearCopy);
+}
+
+function setupEnquiryValidation(form) {
+  const required = Array.from(form.querySelectorAll('[required]'));
+  function validate(field) {
+    const fr = document.documentElement.lang === 'fr';
+    let message = '';
+    if (field.type === 'checkbox' && !field.checked) {
+      message = fr ? 'Veuillez accepter la politique de confidentialité.' : 'Please accept the privacy policy.';
+    } else if (!field.value.trim()) {
+      message = fr ? 'Veuillez renseigner ce champ.' : 'Please complete this field.';
+    } else if (!field.validity.valid) {
+      message = fr ? 'Saisissez une adresse e-mail valide.' : 'Enter a valid email address.';
+    }
+    const error = document.getElementById(field.id + '-error');
+    error.textContent = message;
+    error.hidden = !message;
+    field.setAttribute('aria-invalid', String(Boolean(message)));
+    return !message;
+  }
+  for (const field of required) {
+    const error = document.createElement('p');
+    error.hidden = true;
+    error.id = field.id + '-error';
+    error.className = 'field-error';
+    field.closest('.form-group, .form-check').append(error);
+    field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '));
+    field.addEventListener('input', () => {
+      if (!error.hidden) validate(field);
+    });
+    document.addEventListener('language-updated', () => {
+      if (!error.hidden) validate(field);
+    });
+  }
+  // Keep native form validation for visitors without JavaScript.
+  form.noValidate = true;
+  return () => {
+    const invalid = required.filter(field => !validate(field));
+    invalid[0]?.focus();
+    return !invalid.length;
+  };
+}
+
+function setupEnquiryDraft(form) {
+  const fields = form.querySelectorAll('input:not([type=checkbox]), #message, select');
+  function warn(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  function update() {
+    const dirty = Array.from(fields).some(field =>
+      !field.disabled && field.value.trim() && field.value !== field.defaultValue);
+    if (dirty) window.addEventListener('beforeunload', warn);
+    else window.removeEventListener('beforeunload', warn);
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  document.addEventListener('language-updated', update);
+  form.addEventListener('reset', () => window.removeEventListener('beforeunload', warn));
+  window.addEventListener('pageshow', update);
 }
 
 function setupContactForm() {
@@ -347,24 +530,29 @@ function setupContactForm() {
   contactForm.querySelector('#enquiry-service')?.addEventListener('change', () => {
     updateEnquiryFields(document.documentElement.lang);
   });
-  contactForm.addEventListener('input', event => event.target.setCustomValidity?.(''));
+  setupEnquiryDraft(contactForm);
+  const validate = setupEnquiryValidation(contactForm);
+  const status = contactForm.querySelector('#formMessage');
+  document.addEventListener('language-updated', () => {
+    if (status.dataset.state) status.textContent = deliveryText(status.dataset.state);
+  });
+  contactForm.addEventListener('input', () => {
+    if (['sent', 'edited'].includes(status.dataset.state)) {
+      delete status.dataset.state;
+      status.textContent = '';
+      status.style.display = 'none';
+    }
+  });
   let sending = false;
   contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-
-    if (sending) return;
-    for (const field of contactForm.querySelectorAll('[required]')) {
-      if (field.type !== 'checkbox' && !field.value.trim()) {
-        field.setCustomValidity(document.documentElement.lang === 'fr'
-          ? 'Veuillez renseigner ce champ.' : 'Please complete this field.');
-      }
-    }
-    if (!contactForm.reportValidity()) return;
+    if (sending || !validate()) return;
 
     sending = true;
     const formData = new FormData(contactForm);
     const { topic, edition } = getEnquiryContext();
     const language = document.documentElement.lang;
+    if (!formData.get('timeline')) formData.delete('timeline');
     formData.set('topic', topic);
     formData.set('reply_language', language);
     if (edition) formData.set('article', edition);
@@ -374,8 +562,15 @@ function setupContactForm() {
     const submitButtons = contactForm.querySelectorAll('button[type="submit"]');
     submitButtons.forEach(button => { button.disabled = true; });
     contactForm.setAttribute('aria-busy', 'true');
-    showFormMessage(contactForm, document.documentElement.lang === 'fr'
-      ? 'Envoi en cours…' : 'Sending…', 'pending');
+    showFormMessage(contactForm, 'pending', 'pending');
+
+    function fail(reason) {
+      showFormMessage(contactForm, reason, 'error');
+      contactForm.dispatchEvent(new CustomEvent('enquiry-failed', {
+        bubbles: true,
+        detail: { reason, language },
+      }));
+    }
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
@@ -389,51 +584,30 @@ function setupContactForm() {
         },
       });
 
-      if (response.ok) {
-        showFormMessage(
-          contactForm,
-          editedDuringSend
-            ? (document.documentElement.lang === 'fr'
-              ? 'Message envoyé. Vos modifications ultérieures sont conservées ci-dessous et restent à envoyer.'
-              : 'Message sent. Your later edits are still in the form and have not been sent.')
-            : (document.documentElement.lang === 'fr'
-              ? 'Merci pour votre message. Nous reviendrons vers vous sous peu.'
-              : 'Thank you for your message. We will get back to you shortly.'),
-          'success'
-        );
-        if (!editedDuringSend) {
-          contactForm.reset();
-          updateEnquiryFields(document.documentElement.lang);
-        }
-        contactForm.dispatchEvent(new CustomEvent('enquiry-sent', {
-          bubbles: true,
-          detail: { topic, edition, language },
-        }));
-      } else {
-        let errorMessage =
-          document.documentElement.lang === 'fr'
-            ? 'Une erreur est survenue. Veuillez réessayer.'
-            : 'An error occurred. Please try again.';
-
-        try {
-          const data = await response.json();
-          if (Array.isArray(data.errors) && data.errors.length > 0) {
-            errorMessage = data.errors.map((error) => error.message).join(', ');
-          }
-        } catch (_error) {
-          // Ignore JSON parsing errors and use the generic message above.
-        }
-
-        showFormMessage(contactForm, errorMessage, 'error');
+      if (!response.ok) {
+        if (response.status === 429) fail('busy');
+        else fail(response.status >= 500 ? 'unavailable' : 'rejected');
+        return;
       }
-    } catch (_error) {
-      showFormMessage(
-        contactForm,
-        document.documentElement.lang === 'fr'
-          ? 'Envoi non confirmé. Votre texte est conservé. Vous pouvez réessayer ou nous écrire par courriel.'
-          : 'Delivery is unconfirmed. Your text is still here. You can retry or contact us by email.',
-        'error'
-      );
+      // A proxy or challenge can return HTML with a 200 status. Keep the
+      // enquiry until the submission endpoint confirms it in JSON.
+      const data = await response.json();
+      const confirmed = data?.ok === true || (typeof data?.next === 'string' && data.next.trim().length > 0);
+      if (!confirmed || data.ok === false || data.error || data.errors?.length) {
+        fail('unconfirmed');
+        return;
+      }
+      showFormMessage(contactForm, editedDuringSend ? 'edited' : 'sent', 'success');
+      if (!editedDuringSend) {
+        contactForm.reset();
+        updateEnquiryFields(document.documentElement.lang);
+      }
+      contactForm.dispatchEvent(new CustomEvent('enquiry-sent', {
+        bubbles: true,
+        detail: { topic, edition, language },
+      }));
+    } catch (error) {
+      fail(error.name === 'AbortError' ? 'timeout' : error.name === 'SyntaxError' ? 'unconfirmed' : 'network');
     } finally {
       contactForm.removeEventListener('input', markEdited);
       window.clearTimeout(timeout);
@@ -442,20 +616,6 @@ function setupContactForm() {
       submitButtons.forEach(button => { button.disabled = false; });
     }
   });
-}
-
-function setupHoverTransitions() {
-  document
-    .querySelectorAll('.btn, .service-card, .blog-card, .testimonial-card')
-    .forEach((element) => {
-      element.addEventListener('mouseenter', () => {
-        element.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-      });
-
-      element.addEventListener('mouseleave', () => {
-        element.style.transition = 'all 0.3s ease';
-      });
-    });
 }
 
 function setupBackToTopButton() {
@@ -471,18 +631,15 @@ function setupBackToTopButton() {
 
   backToTopButton.addEventListener('click', (event) => {
     event.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.header .logo')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   });
 
   return updateBackToTopButton;
 }
 
-function setupHeaderAndHeroEffects() {
+function setupReveal() {
   const animateElements = document.querySelectorAll('.animate');
-  const header = document.querySelector('.header');
-  const heroSection = document.querySelector('.home-hero');
-  const heroImage = document.querySelector('.hero-image img');
-
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if ('IntersectionObserver' in window && !motion.matches) {
     const observer = new IntersectionObserver(entries => {
@@ -498,53 +655,6 @@ function setupHeaderAndHeroEffects() {
       observer.observe(element);
     });
   }
-
-  const updateHeader = () => {
-    if (!header) {
-      return;
-    }
-
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
-    if (scrollTop > 50) {
-      header.classList.add('scrolled');
-      const blurAmount = Math.min(scrollTop / 200, 10);
-      const bgOpacity = Math.min(0.9, 0.7 + scrollTop / 1000);
-
-      header.style.backdropFilter = `blur(${blurAmount}px)`;
-      header.style.webkitBackdropFilter = `blur(${blurAmount}px)`;
-      header.style.backgroundColor = `rgba(255, 255, 255, ${bgOpacity})`;
-    } else {
-      header.classList.remove('scrolled');
-      header.style.backdropFilter = 'blur(0px)';
-      header.style.webkitBackdropFilter = 'blur(0px)';
-      header.style.backgroundColor = 'rgba(255, 255, 255, 1)';
-    }
-
-    const shadowOpacity = Math.min(0.15, scrollTop / 500);
-    header.style.boxShadow = `0 4px 20px rgba(0, 0, 0, ${shadowOpacity})`;
-  };
-
-  const updateHeroParallax = () => {
-    if (!heroSection || !heroImage || motion.matches) {
-      return;
-    }
-
-    const scrollPosition = window.pageYOffset;
-    if (scrollPosition >= heroSection.offsetHeight) {
-      return;
-    }
-
-    heroImage.style.transform = `translateY(${scrollPosition * 0.5}px)`;
-    heroImage.style.opacity = String(
-      Math.max(1 - (scrollPosition / heroSection.offsetHeight) * 0.5, 0.5)
-    );
-  };
-
-  return () => {
-    updateHeader();
-    updateHeroParallax();
-  };
 }
 
 function setupTestimonials() {
@@ -645,7 +755,19 @@ function setupBlogFilters() {
 
   const reset = document.querySelector('#archive-reset');
   const count = document.querySelector('#archive-count');
-  let category = 'all';
+  // Restore the archive on Back without putting search text in URLs or analytics.
+  const saved = history.state?.archive;
+  let category = Array.from(filterButtons).some(button => button.dataset.filter === saved?.category)
+    ? saved.category : 'all';
+  if (typeof saved?.query === 'string') search.value = saved.query;
+  function saveFilters() {
+    try {
+      history.replaceState({ ...history.state, archive: { category, query: search.value } }, '');
+    } catch {
+      // Filtering still works when the browser restricts history updates.
+    }
+    filterArchive();
+  }
   const normalise = value => value.toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const index = Array.from(blogCards, card => ({
@@ -677,13 +799,14 @@ function setupBlogFilters() {
 
   filterButtons.forEach(button => button.addEventListener('click', () => {
     category = button.dataset.filter;
-    filterArchive();
+    saveFilters();
   }));
-  search.addEventListener('input', filterArchive);
+  search.addEventListener('input', saveFilters);
+  window.addEventListener('pageshow', filterArchive);
   reset.addEventListener('click', () => {
     search.value = '';
     category = 'all';
-    filterArchive();
+    saveFilters();
     search.focus();
   });
   new MutationObserver(filterArchive).observe(document.documentElement, {
@@ -695,12 +818,12 @@ function setupBlogFilters() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  setupSkipLink();
   const initialLanguage = getSavedLanguage();
   setupLanguageControls(initialLanguage);
   updateLanguageContent(initialLanguage);
   setupNavigation();
   setupContactForm();
-  setupHoverTransitions();
   setupTestimonials();
   setupFaqItems();
   setupBlogFilters();
@@ -710,10 +833,9 @@ document.addEventListener('DOMContentLoaded', () => {
     printGuide.addEventListener('click', () => window.print());
   }
 
-  const runScrollEffects = setupHeaderAndHeroEffects();
+  setupReveal();
   const updateBackToTopButton = setupBackToTopButton();
 
-  runScrollEffects();
   updateBackToTopButton();
 
   let ticking = false;
@@ -724,7 +846,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ticking = true;
     window.requestAnimationFrame(() => {
-      runScrollEffects();
       updateBackToTopButton();
       ticking = false;
     });

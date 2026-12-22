@@ -137,17 +137,17 @@ section.blog-content {
 
 .filter-btn:hover,
 .filter-btn.active {
-    background: var(--primary-color);
+    background: #233f7a;
     color: var(--white-color);
-    border-color: var(--primary-color);
+    border-color: #233f7a;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Blog Grid */
 .blog-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
-    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+    gap: 1.65rem;
     margin-bottom: 4rem;
 }
 
@@ -166,25 +166,9 @@ section.blog-content {
     z-index: 1;
 }
 
-.blog-card::before {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 0;
-    background: linear-gradient(to right, var(--primary-color), var(--accent-color));
-    bottom: 0;
-    left: 0;
-    transition: all 0.3s ease;
-    z-index: -1;
-}
-
-.blog-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-}
-
-.blog-card:hover::before {
-    height: 4px;
+.blog-card:hover, .blog-card:focus-within {
+    border-color: #9cabb9;
+    box-shadow: 0 8px 20px #0b1e310e;
 }
 
 .blog-image-container {
@@ -215,8 +199,8 @@ section.blog-content {
 .blog-category {
     display: inline-block;
     padding: 0.35rem 0.75rem;
-    background: var(--primary-light);
-    color: var(--primary-color);
+    background: #eaf1ff;
+    color: #233f7a;
     border-radius: var(--radius);
     font-size: 0.8rem;
     font-weight: 600;
@@ -234,12 +218,14 @@ section.blog-content {
     transition: color 0.3s ease;
 }
 
+.blog-card .blog-title a { color: #233f7a; }
+.blog-card .blog-title a:is(:hover, :focus-visible) { text-decoration: underline; }
 .blog-card:hover .blog-title {
-    color: var(--primary-color);
+    color: #233f7a;
 }
 
 .blog-excerpt {
-    color: var(--gray-600);
+    color: #475569;
     margin-bottom: 1.5rem;
     line-height: 1.7;
     flex-grow: 1;
@@ -248,7 +234,7 @@ section.blog-content {
 .blog-meta {
     display: flex;
     align-items: center;
-    color: var(--gray-500);
+    color: #475569;
     font-size: 0.85rem;
     margin-bottom: 1.5rem;
 }
@@ -265,20 +251,20 @@ section.blog-content {
     align-self: flex-start;
 }
 
-.btn-outline {
+.blog-card .btn-outline {
     display: inline-block;
     padding: 0.75rem 1.5rem;
-    border: 1px solid var(--primary-color);
+    border: 1px solid #233f7a;
     border-radius: var(--radius);
-    color: var(--primary-color);
+    color: #233f7a;
     text-decoration: none;
     font-weight: 500;
     transition: all 0.3s ease;
     background: transparent;
 }
 
-.btn-outline:hover {
-    background: var(--primary-color);
+.blog-card .btn-outline:hover {
+    background: #233f7a;
     color: var(--white-color);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
@@ -405,7 +391,7 @@ section.blog-content {
 
 @media (max-width: 768px) {
     .blog-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         max-width: 500px;
         margin-left: auto;
         margin-right: auto;
@@ -440,4 +426,43 @@ section.blog-content {
 }
 .blog-card[hidden] {
     display: none;
+}
+
+/* The Belgian checklist is readable on paper as well as on screen. */
+#review { max-width: 48rem; margin-inline: auto; scroll-margin-top: 6rem; overflow-wrap: anywhere; }
+#review h2 { margin-top: 2rem; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.review-tools { background: #edf4ff; border-radius: .75rem; padding: 1.25rem; color: #172f60; }
+.review-tools progress { display: block; width: 100%; margin: .4rem 0 1rem; accent-color: #24498e; }
+.review-tools button {
+    background: white;
+    padding: .65rem 1rem;
+    margin: .2rem .25rem .2rem 0;
+    border-radius: .4rem;
+    color: #203a72;
+    font: inherit;
+    border: 1px solid currentColor;
+    cursor: pointer;
+}
+.review-tools [aria-pressed="true"] { color: white; background: #203a72; }
+.review-group :is(ul, ol) { padding: 0; list-style: none; }
+.review-group label {
+    display: flex;
+    gap: .85rem;
+    padding: .9rem .25rem;
+    border-bottom: 1px solid #d5deeb;
+    cursor: pointer;
+}
+.review-group label:focus-within { outline: 2px solid #24498e; }
+.review-group input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .15rem; accent-color: #24498e; }
+#review > ul a { color: #22458c; text-decoration: underline; }
+#review .cta-section { margin: 2rem 0 0; padding: 1.5rem; border-radius: .75rem; background: #f1f5f9; }
+#review .cta-section h3 { font-size: 1.4rem; }
+#review .cta-section a { padding-block: .8rem; background: #233f7a; color: white; }
+@media print {
+    .review-page :is(.header, footer, .breadcrumbs, .review-tools button, .cta-section) { display: none; }
+    .review-page .page-hero, .review-page .blog-content, .review-tools { padding: 0; background: white; color: black; }
+    .review-page .page-hero h1 { font-size: 18pt; }
+    #review h2 { break-after: avoid; margin: 1rem 0 .4rem; font-size: 14pt; }
+    #review li { break-inside: avoid; }
+    #review label { padding: .35rem; font-size: 10pt; }
 }

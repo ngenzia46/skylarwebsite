@@ -13,8 +13,15 @@
   let gtmLoaded = false;
 
   function getCookie(name) {
-    const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
-    return match ? match[2] : null;
+    let cookies;
+    try {
+      cookies = document.cookie;
+    } catch {
+      return null;
+    }
+    const prefix = name + '=';
+    const entry = cookies.split(';').map(part => part.trim()).find(part => part.startsWith(prefix));
+    return entry ? entry.slice(prefix.length) : null;
   }
 
   function setCookie(name, value, days) {
@@ -22,8 +29,13 @@
     date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
 
     const secureFlag = window.location.protocol === 'https:' ? ';Secure' : '';
-    document.cookie =
-      `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};path=/;SameSite=Lax${secureFlag}`;
+    try {
+      document.cookie =
+        `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};path=/;SameSite=Lax${secureFlag}`;
+      return getCookie(name) === value;
+    } catch {
+      return false;
+    }
   }
 
   function getStoredConsent() {
@@ -41,10 +53,9 @@
     if (lang === 'fr') {
       return {
         message:
-          'Nous utilisons des cookies essentiels pour faire fonctionner le site et des cookies analytiques uniquement avec votre consentement.',
+          'Nous utilisons des cookies essentiels. Acceptez-vous aussi la mesure d’audience ?',
         learnMore: 'Politique de confidentialité',
         label: 'Choix des cookies',
-        settings: 'Voir la politique',
         decline: 'Refuser',
         accept: 'Accepter',
       };
@@ -52,10 +63,9 @@
 
     return {
       message:
-        'We use essential cookies to run the site and analytics cookies only when you explicitly consent.',
+        'We use essential cookies. May we also use analytics cookies?',
       learnMore: 'Privacy Policy',
       label: 'Cookie choices',
-      settings: 'View policy',
       decline: 'Decline',
       accept: 'Accept',
     };
@@ -80,7 +90,6 @@
           <p id="cookieConsentMessage"></p>
         </div>
         <div class="cookie-consent-buttons">
-          <button id="cookieSettings" class="cookie-consent-btn cookie-consent-decline" type="button"></button>
           <button id="cookieDecline" class="cookie-consent-btn cookie-consent-decline" type="button"></button>
           <button id="cookieAccept" class="cookie-consent-btn cookie-consent-accept" type="button"></button>
         </div>
@@ -96,16 +105,11 @@
     const copy = getBannerCopy(lang);
     document.getElementById('cookieConsent').setAttribute('aria-label', copy.label);
     const message = document.getElementById('cookieConsentMessage');
-    const settingsButton = document.getElementById('cookieSettings');
     const declineButton = document.getElementById('cookieDecline');
     const acceptButton = document.getElementById('cookieAccept');
 
     if (message) {
-      message.innerHTML = `${copy.message} <a href="${getPrivacyPageUrl()}#cookies">${copy.learnMore}</a>.`;
-    }
-
-    if (settingsButton) {
-      settingsButton.textContent = copy.settings;
+      message.innerHTML = `${copy.message} <a href="${getPrivacyPageUrl()}?lang=${lang}#cookies">${copy.learnMore}</a>.`;
     }
 
     if (declineButton) {
@@ -152,16 +156,17 @@
 
   const preferences = () => document.getElementById('manage-cookies');
   let openedFromSettings = false;
+  let choiceMade = false;
 
   function finishChoice() {
+    choiceMade = true;
     hideBanner();
     if (openedFromSettings) preferences()?.focus();
     openedFromSettings = false;
   }
 
   function acceptCookies() {
-    setCookie(COOKIE_NAME, 'accepted', COOKIE_EXPIRY_DAYS);
-    loadTagManager();
+    if (setCookie(COOKIE_NAME, 'accepted', COOKIE_EXPIRY_DAYS)) loadTagManager();
     finishChoice();
   }
 
@@ -171,14 +176,9 @@
     if (gtmLoaded) window.location.reload();
   }
 
-  function openPolicy() {
-    window.location.href = `${getPrivacyPageUrl()}#cookies`;
-  }
-
   function bindEvents() {
     const acceptButton = document.getElementById('cookieAccept');
     const declineButton = document.getElementById('cookieDecline');
-    const settingsButton = document.getElementById('cookieSettings');
 
     if (acceptButton) {
       acceptButton.addEventListener('click', acceptCookies);
@@ -187,14 +187,19 @@
     if (declineButton) {
       declineButton.addEventListener('click', declineCookies);
     }
-
-    if (settingsButton) {
-      settingsButton.addEventListener('click', openPolicy);
-    }
   }
 
   function init() {
-    ensureBanner();
+    const banner = ensureBanner();
+    if ('ResizeObserver' in window) {
+      // The banner wraps differently on small screens and in French.
+      new ResizeObserver(() => {
+        const height = banner.offsetHeight;
+        const inset = parseFloat(getComputedStyle(banner).bottom) || 0;
+        document.documentElement.style.setProperty('--consent-space',
+          height ? (height + inset + 12) + 'px' : '0px');
+      }).observe(banner);
+    }
     updateBannerCopy();
     bindEvents();
     preferences()?.addEventListener('click', () => {
@@ -214,11 +219,28 @@
     const salesEmails = new Set([
       'admin@skylar-solutions.com', 'ngenzi@skylar-solutions.com', 'esele@skylar-solutions.com',
     ]);
+    const guides = new Set(['ai', 'microsoft365', 'cyber']);
     const salesPhones = new Set(['+3210250018', '+32474690382']);
     document.addEventListener('click', event => {
       if (getStoredConsent() !== 'accepted' || !gtmLoaded) return;
       const link = event.target.closest?.('a[href]');
       if (!link) return;
+      // These are outbound clicks. Following and publishing happen on LinkedIn.
+      if (link.origin === 'https://www.linkedin.com') {
+        const share = link.pathname === '/sharing/share-offsite/';
+        if (share || link.pathname.startsWith('/company/')) {
+          window.dataLayer.push({
+            event: 'linkedin_click',
+            linkedin_action: share ? 'share' : link.classList.contains('linkedin-follow') ? 'follow' : 'company',
+            language: document.documentElement.lang,
+          });
+        }
+      }
+      if (guides.has(link.dataset.guide)) {
+        window.dataLayer.push({
+          event: 'planning_guide_open', guide: link.dataset.guide, language: document.documentElement.lang,
+        });
+      }
       let channel;
       if (link.protocol === 'tel:' && salesPhones.has(link.pathname)) channel = 'phone';
       if (link.protocol === 'mailto:' && salesEmails.has(link.pathname.toLowerCase())) channel = 'email';
@@ -226,6 +248,14 @@
       if (channel) window.dataLayer.push({
         event: 'contact_channel_click', contact_channel: channel, language: document.documentElement.lang,
       });
+    });
+    const failures = new Set(['rejected', 'busy', 'unavailable', 'timeout', 'unconfirmed', 'network']);
+    document.addEventListener('enquiry-failed', event => {
+      if (getStoredConsent() === 'accepted' && gtmLoaded && failures.has(event.detail?.reason)) {
+        window.dataLayer.push({
+          event: 'enquiry_error', reason: event.detail.reason, language: event.detail.language,
+        });
+      }
     });
     document.addEventListener('enquiry-sent', event => {
       if (getStoredConsent() === 'accepted' && gtmLoaded) {
@@ -259,7 +289,9 @@
       return;
     }
 
-    window.setTimeout(showBanner, 300);
+    window.setTimeout(() => {
+      if (!choiceMade && !getStoredConsent() && !openedFromSettings) showBanner();
+    }, 300);
   }
 
   if (document.readyState === 'loading') {

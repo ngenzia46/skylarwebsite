@@ -567,19 +567,6 @@ html[lang="fr"] a[data-lang-fr] {
     height: 8px;
 }
 
-.certification-logo {
-    margin-bottom: 1.5rem;
-    height: 80px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.certification-logo img {
-    max-width: 120px;
-    max-height: 80px;
-}
-
 .certification-card h3 {
     margin-bottom: 1rem;
     color: var(--gray-800);

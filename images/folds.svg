@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" fill="none">
+  <defs>
+    <path id="fold" d="M0 350 354 145l196 113M0 350v55l354-205 196 113M354 145v55"/>
+  </defs>
+  <g stroke="#cddfe9" stroke-opacity=".22">
+    <use href="#fold" y="-256"/>
+    <use href="#fold" y="-128"/>
+    <use href="#fold"/>
+    <use href="#fold" y="128"/>
+  </g>
+  <path d="M354 200 550 313v-55L354 145z" fill="#ff766d" opacity=".8"/>
+  <path d="m0 350 354-205v55L0 405z" fill="#ff766d" opacity=".24"/>
+</svg>
