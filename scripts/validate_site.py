@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import re
 import sys
+from html.parser import HTMLParser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -228,6 +229,50 @@ def check_images() -> list[str]:
     return issues
 
 
+VOID_ELEMENTS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                 "link", "meta", "param", "source", "track", "wbr"}
+
+
+def check_tag_balance() -> list[str]:
+    """Every element opened in a page must close in the same element.
+
+    One missing quote lets the browser nest the rest of the page inside a
+    language span, so half the content disappears for one language and no
+    other static check notices.
+    """
+    issues: list[str] = []
+
+    class Balance(HTMLParser):
+        def __init__(self, page: Path):
+            super().__init__()
+            self.page, self.stack, self.issues = page, [], []
+
+        def handle_starttag(self, tag, attrs):
+            if tag not in VOID_ELEMENTS:
+                self.stack.append((tag, self.getpos()[0]))
+
+        def handle_startendtag(self, tag, attrs):
+            pass
+
+        def handle_endtag(self, tag):
+            for index in range(len(self.stack) - 1, -1, -1):
+                if self.stack[index][0] == tag:
+                    if index != len(self.stack) - 1:
+                        open_tags = ", ".join(f"<{name}> (line {line})" for name, line in self.stack[index + 1:])
+                        self.issues.append(f"{self.page.relative_to(ROOT)}: line {self.getpos()[0]} </{tag}> closes over unclosed {open_tags}")
+                    del self.stack[index:]
+                    return
+            self.issues.append(f"{self.page.relative_to(ROOT)}: line {self.getpos()[0]} stray </{tag}>")
+
+    for page in sorted(ROOT.rglob("*.html")):
+        if page in HTML_EXCLUSIONS or "node_modules" in page.parts:
+            continue
+        parser = Balance(page)
+        parser.feed(read_text(page))
+        issues.extend(parser.issues)
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh-css", action="store_true",
@@ -240,6 +285,7 @@ def main() -> int:
     issues.extend(check_search_urls())
     issues.extend(check_social_images())
     issues.extend(check_images())
+    issues.extend(check_tag_balance())
 
     if issues:
         print("Site validation failed:\n")
