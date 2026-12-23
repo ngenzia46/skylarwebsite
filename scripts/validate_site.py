@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import re
 import sys
+from html.parser import HTMLParser
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -182,6 +183,96 @@ def check_redirect_page() -> list[str]:
     return issues
 
 
+IMG = re.compile(r"<img\b[^>]*>")
+
+
+def check_social_images() -> list[str]:
+    """Every public page must carry a Twitter/X preview image with alt text.
+
+    A link shared on X renders without any image when the page only declares
+    the Open Graph tag, because X reads the `twitter:*` names. The alt text
+    is what describes the preview to a screen reader and to a crawler.
+    """
+    issues: list[str] = []
+    for page in [*PUBLIC_PAGES, *ROOT.glob("blog-*.html")]:
+        text = read_text(page)
+        rel = page.relative_to(ROOT)
+        match = re.search(r'<meta name="twitter:image" content="([^"]*)">', text)
+        if not match or not match.group(1).strip():
+            issues.append(f"{rel} -> missing twitter:image")
+        alt = re.search(r'<meta name="twitter:image:alt" content="([^"]*)">', text)
+        if not alt:
+            issues.append(f"{rel} -> missing twitter:image:alt")
+        elif not alt.group(1).strip():
+            issues.append(f"{rel} -> empty twitter:image:alt")
+    return issues
+
+
+def check_images() -> list[str]:
+    """Every image must carry alt text and its intrinsic dimensions.
+
+    A missing width/height lets the browser reserve no space for the image,
+    so the page shifts when it loads (a Core Web Vitals problem) and the
+    Lighthouse performance budget moves for the wrong reason.
+    """
+    issues: list[str] = []
+    for page in sorted(ROOT.rglob("*.html")):
+        if page in HTML_EXCLUSIONS or "node_modules" in page.parts:
+            continue
+        text = read_text(page)
+        for tag in IMG.findall(text):
+            name = page.relative_to(ROOT)
+            if "alt=" not in tag:
+                issues.append(f"{name}: <img> without alt text")
+            if "width=" not in tag or "height=" not in tag:
+                issues.append(f"{name}: <img> without width/height: {tag[:80]}")
+    return issues
+
+
+VOID_ELEMENTS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                 "link", "meta", "param", "source", "track", "wbr"}
+
+
+def check_tag_balance() -> list[str]:
+    """Every element opened in a page must close in the same element.
+
+    One missing quote lets the browser nest the rest of the page inside a
+    language span, so half the content disappears for one language and no
+    other static check notices.
+    """
+    issues: list[str] = []
+
+    class Balance(HTMLParser):
+        def __init__(self, page: Path):
+            super().__init__()
+            self.page, self.stack, self.issues = page, [], []
+
+        def handle_starttag(self, tag, attrs):
+            if tag not in VOID_ELEMENTS:
+                self.stack.append((tag, self.getpos()[0]))
+
+        def handle_startendtag(self, tag, attrs):
+            pass
+
+        def handle_endtag(self, tag):
+            for index in range(len(self.stack) - 1, -1, -1):
+                if self.stack[index][0] == tag:
+                    if index != len(self.stack) - 1:
+                        open_tags = ", ".join(f"<{name}> (line {line})" for name, line in self.stack[index + 1:])
+                        self.issues.append(f"{self.page.relative_to(ROOT)}: line {self.getpos()[0]} </{tag}> closes over unclosed {open_tags}")
+                    del self.stack[index:]
+                    return
+            self.issues.append(f"{self.page.relative_to(ROOT)}: line {self.getpos()[0]} stray </{tag}>")
+
+    for page in sorted(ROOT.rglob("*.html")):
+        if page in HTML_EXCLUSIONS or "node_modules" in page.parts:
+            continue
+        parser = Balance(page)
+        parser.feed(read_text(page))
+        issues.extend(parser.issues)
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh-css", action="store_true",
@@ -192,6 +283,9 @@ def main() -> int:
     issues.extend(check_public_pages())
     issues.extend(check_redirect_page())
     issues.extend(check_search_urls())
+    issues.extend(check_social_images())
+    issues.extend(check_images())
+    issues.extend(check_tag_balance())
 
     if issues:
         print("Site validation failed:\n")
